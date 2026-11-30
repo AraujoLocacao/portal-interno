@@ -401,7 +401,8 @@
   const brHora=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
   const clonar=o=>JSON.parse(JSON.stringify(o));
   const novoId=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  function toast(text){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=text;document.body.append(t);setTimeout(()=>t.remove(),2800)}
+  // O aviso vai para dentro da janela aberta (dialog), senão fica escondido atrás dela.
+  function toast(text){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=text;(document.querySelector('dialog[open]')||document.body).append(t);setTimeout(()=>t.remove(),2800)}
 
   const P=new URLSearchParams(location.search);
   const DEMO=P.has('demo');
@@ -816,7 +817,8 @@
 
   // Etapa: tipo, textos, materiais (link ou arquivo) e perguntas do checkpoint.
   let dlgEtapaId=null;
-  $('#feTipo').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  // Na janela de edição, os dois tipos de vídeo ganham nomes mais claros (na trilha continuam como em TIPOS).
+  $('#feTipo').innerHTML=Object.entries({...TIPOS,video:'Vídeo enviado (arquivo ou Drive)',youtube:'Vídeo do YouTube (link)'}).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
   function mostrarCampos(){
     const tipo=$('#feTipo').value;
     $('#grpYoutube').hidden=tipo!=='youtube';$('#grpQuiz').hidden=tipo!=='quiz';$('#grpMateriais').hidden=tipo==='quiz';$('#grpPrazo').hidden=tipo!=='pratica';
@@ -875,7 +877,7 @@
     if(modelos.some(([,t])=>!t.trim())){toast('Cada modelo precisa do nome na primeira linha e do texto embaixo');return}
     if(modelos.length)nova.modelos=modelos;
     const ref=$('#feRef').value.trim();if(ref){if(!paginasDe(ref).length){toast('Páginas: use números, como 13–15 ou 6');return}nova.ref=ref}
-    if(tipo==='youtube'){const yt=idYoutube($('#feYt').value.trim());if(!yt){toast('Cole o link do vídeo do YouTube');return}nova.yt=yt}
+    if(tipo==='youtube'){const yt=idYoutube($('#feYt').value.trim());if(yt)nova.yt=yt;else if([...document.querySelectorAll('#feMateriais .mu')].some(i=>i.value.trim()))nova.tipo='video';else{toast('Cole o link do vídeo do YouTube ou envie o arquivo do vídeo');return}}
     if(tipo==='pratica'){const d=Math.round(+$('#feDias').value);if(d>0){nova.dias=d;nova.depois=$('#feDepois').value}}
     if(tipo!=='quiz'){
       const links=[...document.querySelectorAll('#feMateriais .mat-row')].map(r=>[r.querySelector('.mt').value.trim(),r.querySelector('.mu').value.trim()]).filter(([,u])=>u).map(([t,u])=>[t||'Material',u]);
