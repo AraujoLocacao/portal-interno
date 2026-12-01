@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Quadro da Cobrança | Araujo Locação</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23294468'/%3E%3Cpath d='M15 42 31 16l18 26h-9l-9-14-8 14z' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+    :root{--navy:#173552;--blue:#294b68;--green:#24705a;--cream:#f5f5f0;--ink:#142431;--muted:#65727d;--line:#dce2e5;--amber:#b97822;--red:#a94343;--shadow:0 18px 50px rgba(23,53,82,.10);--col:#e9edf0}
+    *{box-sizing:border-box} body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.5}
+    button,input,textarea,select{font:inherit;color:inherit} button{cursor:pointer} [hidden]{display:none!important}
+    header.bar{background:var(--navy);color:#fff;padding:14px clamp(16px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .bar a{color:#cbd8e1;text-decoration:none;font-weight:600;font-size:.9rem}.bar a:hover{color:#fff}
+    .bar strong{font-size:1.02rem}.bar .who{color:#b9cad7;font-size:.82rem;margin-right:8px}
+    .bar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    h1{font-family:Georgia,serif;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.1;margin:0}
+    h2{font-family:Georgia,serif;font-size:1.25rem;margin:0}
+    h3{margin:0}
+    .primary{border:0;background:var(--green);color:#fff;padding:9px 14px;border-radius:10px;font-weight:700}.primary:hover{background:#1d604d}.primary:disabled{opacity:.5;cursor:default}
+    .secondary{border:1px solid var(--line);background:#fff;padding:8px 13px;border-radius:10px;font-weight:650}.secondary:hover{border-color:#b6c5cf}
+    .ghost{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;padding:6px 12px;border-radius:8px;font-weight:600;font-size:.85rem}
+    .card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+    .gate{max-width:420px;margin:60px auto;padding:28px}.gate h1{font-size:1.6rem;margin-bottom:6px}.gate p{color:var(--muted);margin:0 0 18px}.gate form{display:grid;gap:14px}
+    .field{display:grid;gap:5px}.field label,.lbl{font-size:.74rem;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+    .field input,.field select,.field textarea{width:100%;border:1px solid #cbd5da;border-radius:10px;padding:9px 11px;background:#fff;min-width:0}
+    input:focus,select:focus,textarea:focus{outline:2px solid #9ec5f4;border-color:#6da7ec}
+    .msg{margin:0;font-size:.85rem;color:var(--muted)}.msg.error{color:var(--red)}
+    .muted{color:var(--muted)}.link{border:0;background:none;color:var(--blue);font-weight:700;padding:2px 4px;border-radius:6px;font-size:.82rem;text-decoration:none}.link:hover{background:#eef2f4}.link.danger{color:var(--red)}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-weight:650;z-index:50;box-shadow:var(--shadow)}
+    .demo-faixa{background:#fff6e5;color:#7a5410;border-bottom:1px solid #f0d9ad;padding:6px clamp(16px,3vw,32px);font-size:.85rem;font-weight:650}
+    /* Topo e abas */
+    .tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:16px clamp(16px,3vw,32px) 10px}
+    .tools .grow{flex:1;min-width:220px}.tools input,.tools select{border:1px solid #cbd5da;border-radius:10px;padding:8px 10px;background:#fff;min-width:0;max-width:100%}
+    .tools .busca{width:240px}
+    .sub{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+    .vistas{display:inline-flex;gap:3px;background:#e4e9ec;border-radius:10px;padding:3px;margin-top:8px;flex-wrap:wrap}
+    .vistas button{border:0;background:transparent;padding:5px 14px;border-radius:8px;font-weight:700;color:var(--muted);font-size:.88rem}
+    .vistas button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,36,49,.15)}
+    .vistas .cont{display:inline-block;min-width:20px;border-radius:999px;background:var(--red);color:#fff;font-size:.7rem;padding:0 6px;margin-left:4px}
+    .aviso{margin:0 clamp(16px,3vw,32px) 10px;background:#fff6e5;border:1px solid #f0d9ad;color:#7a5410;border-radius:10px;padding:8px 12px;font-size:.88rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .aviso.azul{background:#eef4fb;border-color:#cfe0f3;color:#0c447c}
+    .aviso button{margin-left:auto}
+    /* Quadro */
+    .board{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding:6px clamp(16px,3vw,32px) 24px;min-height:calc(100vh - 230px)}
+    .kcol{background:var(--col);border-radius:14px;width:272px;flex:none;display:flex;flex-direction:column;max-height:calc(100vh - 220px)}
+    .kcol-head{padding:10px 12px 6px;display:grid;gap:2px;border-top:4px solid transparent;border-radius:14px 14px 0 0}
+    .kcol-head .l1{display:flex;justify-content:space-between;gap:8px;align-items:start}
+    .kcol-head h3{font-size:.84rem;font-weight:800;letter-spacing:.02em;line-height:1.3}
+    .kcol-head .n{background:#fff;border-radius:999px;padding:0 8px;font-size:.75rem;font-weight:800;color:var(--muted);flex:none}
+    .kcol-head small{color:var(--muted);font-size:.74rem;line-height:1.3}
+    .kcol-head .soma{font-weight:750;color:#3c4b55}
+    .kcol-body{overflow-y:auto;padding:4px 8px 10px;display:flex;flex-direction:column;gap:8px;min-height:40px}
+    .kcard{background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 1px 0 rgba(9,30,66,.18);cursor:pointer;border:1px solid transparent;text-align:left;width:100%;display:grid;gap:4px}
+    .kcard:hover{border-color:#9ec5f4}
+    .kcard .t{font-size:.86rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+    .kcard .c{font-size:.8rem;color:#3c4b55;overflow-wrap:anywhere;line-height:1.3}
+    .kcard .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:.74rem;color:var(--muted);align-items:center}
+    .kcard .valor{font-weight:800;color:var(--ink);margin-left:auto}
+    .dias{border-radius:5px;padding:0 6px;font-weight:800;font-size:.74rem}
+    .d1{background:#e6f1fb;color:#0c447c}.d2{background:#fff1d6;color:#7a5410}.d3{background:#fde5cf;color:#8a4210}.d4{background:#fbe3e1;color:#8f2c26}.d5{background:#8f2c26;color:#fff}.d0{background:#e3f1ec;color:#1d604d}
+    .chips{display:flex;flex-wrap:wrap;gap:4px}
+    .chip{display:inline-block;border-radius:5px;padding:1px 7px;font-size:.68rem;font-weight:800;line-height:1.5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#eef2f4;color:#3c4b55}
+    .chip.gar{background:#e6f1fb;color:#0c447c}.chip.gar.vazio{background:#f3f4f5;color:#8a959d;font-weight:700}
+    .chip.jur{background:#a94343;color:#fff}.chip.mecob{background:#5b3f8f;color:#fff}.chip.mecob.ok{background:#ece6f7;color:#4a3478}
+    .chip.resc{background:#fde5cf;color:#8a4210}.chip.acordo{background:#e3f1ec;color:#1d604d}.chip.prom{background:#fff1d6;color:#7a5410}
+    .pend{font-size:.74rem;font-weight:750;color:#8a4210}.pend.ok{color:#1d604d}
+    .vazio-col{font-size:.8rem;color:#8a959d;padding:6px 4px;margin:0}
+    .mais{border:0;background:transparent;color:var(--blue);font-weight:700;font-size:.82rem;padding:6px}
+    /* Janelas */
+    dialog{border:0;border-radius:18px;padding:0;box-shadow:0 28px 90px rgba(10,30,45,.3);width:min(600px,calc(100% - 24px));overflow-x:hidden}dialog::backdrop{background:rgba(10,30,45,.62)}
+    dialog.wide{width:min(980px,calc(100% - 24px))}
+    .dialog-head{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}.close{border:0;background:#eef2f4;width:34px;height:34px;border-radius:50%;font-size:1.2rem;flex:none}
+    .dialog-body{padding:16px 20px 20px;display:grid;gap:16px}
+    .cgrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px}
+    .side{display:grid;gap:14px;align-content:start}
+    .box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+    .box.alerta{border-color:#e7b9b5;background:#fdf3f2}
+    .box.roxo{border-color:#d8cdef;background:#f7f4fc}
+    .acao{display:flex;gap:8px;align-items:flex-start;font-size:.88rem}
+    .acao input{margin-top:4px;flex:none}.acao span{flex:1;overflow-wrap:anywhere}
+    .acao.feita span{color:var(--muted)}.acao.feita span b{text-decoration:line-through}
+    .acao.futura{opacity:.55}
+    .acao small{display:block;color:var(--muted);font-size:.78rem}
+    .acao .quando{font-size:.72rem;font-weight:800;border-radius:5px;padding:0 6px;background:#eef2f4;color:#52616c;white-space:nowrap;flex:none;margin-top:2px}
+    .acao .quando.agora{background:#fbe3e1;color:#8f2c26}
+    table.cobs{width:100%;border-collapse:collapse;font-size:.84rem}
+    table.cobs th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}
+    table.cobs td{padding:6px;border-bottom:1px solid #eef1f3;vertical-align:top}
+    table.cobs td.num{text-align:right;white-space:nowrap;font-weight:700}
+    table.cobs tr.baixada td{color:#8a959d}
+    table.cobs small{display:block;color:var(--muted);font-size:.76rem;overflow-wrap:anywhere}
+    .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#eef2f4;border-radius:10px;padding:3px}
+    .seg button{border:0;background:transparent;border-radius:8px;padding:6px 4px;font-size:.8rem;font-weight:700;color:var(--muted)}
+    .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,36,49,.15)}
+    .side select,.side input{width:100%;border:1px solid #cbd5da;border-radius:10px;padding:7px 10px;background:#fff;min-width:0}
+    .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.86rem}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:700;text-align:right}
+    .hist{display:grid;gap:10px}
+    .hist .h{font-size:.84rem;display:grid;gap:3px}.hist .h small{color:var(--muted)}
+    .hist .h.comentario .txt{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .hist .h.sistema,.hist .h.acao{color:#52616c}
+    textarea.edit{width:100%;min-height:70px;border:1px solid #cbd5da;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:.9rem}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .lig a{display:block;font-size:.84rem;color:var(--blue);font-weight:650;text-decoration:none;overflow-wrap:anywhere;margin-top:4px}.lig a:hover{text-decoration:underline}
+    .lig small{color:var(--muted);font-weight:500}
+    /* Importar e Mecob */
+    .pagina{padding:6px clamp(16px,3vw,32px) 32px;display:grid;gap:16px;max-width:1100px}
+    .pagina .card{padding:18px 20px;box-shadow:none}
+    .pagina ol{margin:6px 0 0;padding-left:20px}.pagina li{margin:3px 0}
+    .drop{border:2px dashed #b6c5cf;border-radius:14px;padding:22px;text-align:center;background:#fff;display:grid;gap:8px;justify-items:center}
+    .drop.over{border-color:#6da7ec;background:#eef4fb}
+    .arq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:#fff}
+    .ok{color:#1d604d;font-weight:750}.erro{color:var(--red);font-weight:750}.atencao{color:#8a4210;font-weight:750}
+    .tabela{width:100%;border-collapse:collapse;font-size:.84rem}
+    .tabela th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+    .tabela td{padding:6px;border-bottom:1px solid #eef1f3;vertical-align:top}
+    .tabela td.num{text-align:right;white-space:nowrap}
+    .tabela tr.clic{cursor:pointer}.tabela tr.clic:hover td{background:#f6f8f9}
+    .scroll{overflow-x:auto}
+    .arq-lista{display:grid;gap:6px;max-height:60vh;overflow-y:auto}
+    .arq-item{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px}.arq-item:hover{border-color:#9ec5f4}
+    .arq-item strong{font-size:.88rem;font-weight:650;overflow-wrap:anywhere}.arq-item small{color:var(--muted);font-size:.78rem}
+    @media(max-width:760px){.cgrid{grid-template-columns:1fr}.kcol{width:250px}.tools .busca{width:100%}}
+  </style>
+</head>
+<body>
+<div class="demo-faixa" id="demoFaixa" hidden>Demonstração local: nada é gravado no banco. Os dados somem ao recarregar a página.</div>
+<header class="bar">
+  <div><a href="./#funcoes">← Portal interno</a> &nbsp;·&nbsp; <strong>Quadro da Cobrança</strong> <span id="deptLinks"></span></div>
+  <div class="bar-actions" id="barActions" hidden><span class="who" id="who"></span><button class="ghost" id="logout">Sair</button></div>
+</header>
+
+<section class="card gate" id="gate" hidden>
+  <h1>Quadro da Cobrança</h1>
+  <p>Área restrita da Cobrança. Entre com o seu e-mail e senha.</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Entrar</button>
+    <p class="msg error" id="loginMsg" hidden></p>
+    <a href="redefinir-senha.html" style="justify-self:start;font-size:.86rem;font-weight:650;color:#294b68">Esqueci minha senha</a>
+  </form>
+</section>
+
+<section class="card gate" id="denied" hidden>
+  <h1>Sem acesso</h1>
+  <p>Este login não tem permissão para o quadro da Cobrança. Fale com a gerência.</p>
+  <button class="secondary" id="deniedLogout">Entrar com outro e-mail</button>
+</section>
+
+<main id="app" hidden>
+  <div class="tools">
+    <div class="grow"><h1>Quadro da Cobrança</h1><p class="sub" id="resumo">Carregando…</p>
+      <div class="vistas" role="tablist" aria-label="Ver"><button type="button" data-vista="quadro" class="on" role="tab">Quadro</button><button type="button" data-vista="importar" role="tab">Enviar arquivo do sistema</button><button type="button" data-vista="mecob" role="tab">Mecob<span class="cont" id="contMecob" hidden></span></button></div></div>
+    <div class="row" id="filtros">
+      <input class="busca" id="fBusca" type="search" placeholder="Buscar REF ou nome" aria-label="Buscar">
+      <select id="fGarantia" aria-label="Filtrar por garantia"></select>
+      <select id="fMais" aria-label="Mais filtros"><option value="">Mais filtros</option><option value="jur">Com sinal de jurídico</option><option value="mecob">Para a Mecob</option><option value="pend">Com providência pendente</option><option value="resc">Cobrança de rescisão</option><option value="semgar">Garantia a confirmar</option></select>
+      <button class="secondary" id="btnArquivados">Arquivados</button>
+    </div>
+  </div>
+  <div id="avisos"></div>
+
+  <div class="board" id="board"></div>
+
+  <section class="pagina" id="vImportar" hidden>
+    <div class="card">
+      <h2>Enviar o arquivo do sistema</h2>
+      <ol class="muted">
+        <li>No Superlógica, abra as <b>Cobranças com vencimento no mês</b>, com o status <b>Pendentes</b>, e salve a tela em PDF (imprimir → salvar como PDF).</li>
+        <li>Envie um arquivo para cada mês que ainda tem cobrança em aberto: o mês atual e os anteriores (por exemplo, outubro e novembro).</li>
+        <li>Confira o resumo e clique em <b>Gravar no quadro</b>. Contrato novo vira cartão; cobrança que sumiu da lista do mesmo mês recebe baixa (paga ou baixada no sistema).</li>
+      </ol>
+    </div>
+    <label class="drop" id="drop">
+      <strong>Arraste o PDF aqui ou clique para escolher</strong>
+      <span class="muted" style="font-size:.86rem">Pode enviar vários de uma vez. O arquivo é lido no seu computador; só as cobranças vão para o quadro.</span>
+      <input type="file" id="arquivo" accept="application/pdf,.pdf" multiple hidden>
+    </label>
+    <div id="lidos" style="display:grid;gap:12px"></div>
+    <div class="card"><h3 style="font-size:1rem">Últimos envios</h3><div id="importacoes" class="scroll" style="margin-top:8px"></div></div>
+  </section>
+
+  <section class="pagina" id="vMecob" hidden>
+    <div class="card" style="display:grid;gap:6px">
+      <div class="row" style="justify-content:space-between"><h2 id="mecobTitulo">Lista da Mecob</h2><select id="mecobMes" class="secondary" aria-label="Mês"></select></div>
+      <p class="msg" id="mecobExplica">Entram os casos com <b>mais de 30 dias de atraso</b> e <b>saldo não coberto</b> pela garantia (garantia que pagou só uma parte, negou ou contrato sem garantia). A lista fecha no dia 25. Depois de conferir, confirme aqui e lance os casos no portal da Mecob.</p>
+    </div>
+    <div id="mecobCorpo" style="display:grid;gap:14px"></div>
+  </section>
+</main>
+
+<dialog id="cardDialog" class="wide">
+  <div class="dialog-head"><div style="flex:1;min-width:0"><h2 id="cTitulo"></h2><p class="msg" id="cOnde" style="margin-top:2px"></p></div><button class="close" data-close aria-label="Fechar">×</button></div>
+  <div class="dialog-body">
+    <div class="cgrid">
+      <div style="display:grid;gap:16px;align-content:start;min-width:0">
+        <div class="box alerta" id="cJur" hidden></div>
+        <div>
+          <span class="lbl">O que fazer</span>
+          <p class="msg" style="margin:2px 0 6px">Sugestões pela régua da arte "Processo de cobrança" e pelo POP. Marque o que já foi feito: fica registrado no histórico.</p>
+          <div id="cAcoes" style="display:grid;gap:8px"></div>
+        </div>
+        <div>
+          <span class="lbl">Cobranças</span>
+          <div class="scroll" style="margin-top:4px"><table class="cobs" id="cCobs"></table></div>
+        </div>
+        <div>
+          <span class="lbl">Histórico</span>
+          <div style="margin:6px 0 10px"><textarea class="edit" id="cComentario" maxlength="10000" placeholder="Registrar contato, negociação, promessa, retorno da garantia…"></textarea>
+            <div class="row" style="margin-top:6px"><button class="primary" id="cComentar">Registrar</button></div></div>
+          <div class="hist" id="cHist"></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="box"><span class="lbl">Resumo</span><dl class="kv" id="cResumo"></dl></div>
+        <div class="box"><span class="lbl">Situação</span>
+          <div class="seg" id="cSituacao"><button data-s="auto">Régua</button><button data-s="acordo">Acordo</button><button data-s="juridico">Jurídico</button></div>
+          <p class="msg" id="cSituacaoTxt"></p>
+          <div class="field"><label for="cPromessa">Nova data combinada</label><input type="date" id="cPromessa"></div>
+        </div>
+        <div class="box"><span class="lbl">Garantia</span>
+          <select id="cGarantia" aria-label="Garantia"></select>
+          <select id="cGarStatus" aria-label="Situação da garantia">
+            <option value="">Situação: não informada</option><option value="a_acionar">A acionar</option><option value="acionada">Acionada, aguardando</option><option value="aprovada">Aprovada (a receber)</option><option value="paga">Pagou tudo</option><option value="paga_parcial">Pagou uma parte</option><option value="negada">Negou</option><option value="sem_garantia">Contrato sem garantia</option></select>
+          <div class="field" id="cGarValorBox"><label for="cGarValor">Valor aprovado/pago pela garantia</label><input id="cGarValor" inputmode="decimal" placeholder="0,00"></div>
+          <p class="msg" id="cGarInfo"></p>
+        </div>
+        <div class="box roxo" id="cMecob"></div>
+        <div class="box lig" id="cLig"><span class="lbl">Ligações</span><div id="cLigLista" class="msg">Carregando…</div></div>
+        <div class="row"><button class="secondary" id="cArquivar">Arquivar</button></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="arqDialog">
+  <div class="dialog-head"><h2>Arquivados</h2><button class="close" data-close aria-label="Fechar">×</button></div>
+  <div class="dialog-body"><input id="arqBusca" type="search" placeholder="Buscar REF ou nome" style="border:1px solid #cbd5da;border-radius:10px;padding:8px 10px"><div class="arq-lista" id="arqLista"></div></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // Quadro da Cobrança (ver supabase/cobranca.sql). Um cartão por contrato em atraso, criado pelo PDF "Cobranças com
+  // Vencimento" do Superlógica. A coluna sai dos dias de atraso da cobrança mais antiga em aberto, pela arte
+  // "Processo de cobrança"; Acordo e Jurídico são marcados pela Cobrança. As providências sugeridas vêm do POP de 23/10/2026.
+  // ?demo abre sem login, com os dados só na memória do navegador (para testar a leitura do PDF).
+  const SUPABASE_URL='https://qlwqluemvkqkohtklrct.supabase.co';
+  const SUPABASE_ANON_KEY='sb_publishable_esXUe_LAhWn0n68AxQeBww_hdD4yIIQ';
+  const PARAMS=new URLSearchParams(location.search);
+  const DEMO=PARAMS.has('demo');
+  const db=DEMO?null:supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  const $=s=>document.querySelector(s);
+  const LIMITE=40;
+  const GARANTIAS=['ALPOP','ALUGUEL ANTECIPADO','CAUÇÃO','CONFIAX','CREDALUGA','CREDPAGO','FIADOR','GARANTTI','LADO BOM','LOFT','ONDA SEGURA','PORTO','POTTENCIAL','QUINTOCRED','SEGURO FIANÇA','SEU FIADOR','TOKIO','TOO','SEM GARANTIA'];
+  // Prazo de acionamento de cada garantia (POP, item 9). Sem prazo no POP: 15º dia, início da etapa Garantia na arte.
+  const PRAZO_GAR={'SEU FIADOR':1,'LOFT':15,'CREDALUGA':15,'PORTO':31,'PORTO SEGURO':31,'POTTENCIAL':31,'TOKIO':31,'TOO':31,'TOO SEGUROS':31};
+  const nomeGar=g=>{g=String(g||'').toUpperCase().trim();return g==='PORTO SEGURO'?'PORTO':g==='TOO SEGUROS'?'TOO':g};
+  const COLS=[
+    {k:'amigavel',nome:'Amigável',sub:'1º ao 4º dia',cor:'#7FA3D0'},
+    {k:'administrativa',nome:'Administrativa',sub:'5º ao 14º dia',cor:'#e3b04b'},
+    {k:'garantia',nome:'Notificação e garantia',sub:'15º ao 19º dia · notificação, negativação, garantia',cor:'#e08a3c'},
+    {k:'extrajudicial',nome:'Jurídica extrajudicial',sub:'20º ao 30º dia · notificação pedindo a saída',cor:'#c9584e'},
+    {k:'mais30',nome:'Mais de 30 dias',sub:'Mecob (saldo não coberto) e jurídico',cor:'#8f2c26'},
+    {k:'acordo',nome:'Acordo',sub:'marcados pela Cobrança · parcelas em dia',cor:'#24705a'},
+    {k:'juridico',nome:'Judicial',sub:'com a assessoria jurídica',cor:'#5b3f8f'},
+    {k:'regularizado',nome:'Regularizadas',sub:'sem cobrança em aberto · conferir SPC e arquivar',cor:'#9aa5ad'}];
+  const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const MESES_LONGOS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+  let cartoes=[],abertas=[],importacoes=[],mecobs=[],booted=false,meuEmail='',vista='quadro',aberto=null,mostrar={};
+  const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const safe=s=>{const d=document.createElement('div');d.textContent=s??'';return d.innerHTML};
+  const pad=n=>String(n).padStart(2,'0');
+  // "Hoje" pode ser trocado na demonstração (?demo&hoje=2026-12-25) para testar a régua e a Mecob.
+  const HOJE=(()=>{const h=DEMO&&PARAMS.get('hoje');const d=h?new Date(h+'T12:00'):new Date();d.setHours(12,0,0,0);return d})();
+  const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const HOJE_ISO=iso(HOJE);
+  const br=s=>{if(!s)return'—';const [a,m,d]=String(s).slice(0,10).split('-');return `${d}/${m}/${a}`};
+  const brCurto=s=>{const [a,m,d]=String(s).slice(0,10).split('-');return `${d}/${m}`+(+a!==HOJE.getFullYear()?'/'+a.slice(2):'')};
+  const dataHora=s=>{const d=new Date(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+  const diasEntre=(a,b)=>Math.round((new Date(String(b).slice(0,10)+'T12:00')-new Date(String(a).slice(0,10)+'T12:00'))/864e5);
+  const nome=a=>!a?'—':a.includes('@')?a.split('@')[0].replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):a;
+  const semAcento=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const numero=s=>{const t=String(s||'').trim().replace(/[^\d,.-]/g,'');if(!t)return null;const n=+(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t);return isFinite(n)?n:null};
+  // Um cartão por cliente (pedido de 01/12/2026): "referencia" é só o texto com os contratos dele, para mostrar e buscar.
+  const comRefs=c=>{c.referencias=c.referencias||[];c.referencia=c.referencias.join(', ');return c};
+  const refsCurto=c=>c.referencias.length>2?`${c.referencias.slice(0,2).join(', ')} +${c.referencias.length-2}`:c.referencia;
+  function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+  function confirmar(texto,ok='Confirmar',perigo=false){return new Promise(res=>{const d=document.createElement('dialog');
+    d.innerHTML=`<div style="padding:22px;display:grid;gap:16px;max-width:480px"><p style="margin:0;font-weight:600;white-space:pre-line">${safe(texto)}</p><div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="secondary" value="n">Cancelar</button><button type="button" class="primary" ${perigo?'style="background:var(--red)"':''} value="s">${safe(ok)}</button></div></div>`;
+    let feito=false;const fim=v=>{if(!feito){feito=true;res(v)}};
+    d.addEventListener('click',e=>{const v=e.target.closest('button')?.value;if(v){fim(v==='s');d.close()}});
+    d.addEventListener('close',()=>{fim(false);d.remove()});document.body.append(d);d.showModal();d.querySelector('[value=n]').focus()})}
+
+  // ---------- Régua: etapa, saldo, sinais e providências ----------
+  function info(c){
+    const cobs=abertas.filter(x=>x.cartao_id===c.id);
+    const total=cobs.reduce((s,x)=>s+(+x.valor||0),0);
+    const antiga=cobs.map(x=>x.vencimento).sort()[0]||null;
+    const dias=antiga?Math.max(0,diasEntre(antiga,HOJE_ISO)):0;
+    const gar=nomeGar(c.garantia);
+    const semGar=c.garantia_status==='sem_garantia'||gar==='SEM GARANTIA';
+    const valorGar=+c.garantia_valor||0;
+    let saldo=total;
+    if(c.garantia_status==='paga')saldo=c.garantia_valor!=null?Math.max(0,total-valorGar):0;
+    else if(c.garantia_status==='paga_parcial'||c.garantia_status==='aprovada')saldo=Math.max(0,total-valorGar);
+    const garPendente=!semGar&&['a_acionar','acionada'].includes(c.garantia_status);
+    const garDesconhecida=!gar&&!c.garantia_status;
+    let col;
+    if(!cobs.length)col='regularizado';
+    else if(c.situacao==='juridico')col='juridico';
+    else if(c.situacao==='acordo')col='acordo';
+    else col=dias<=4?'amigavel':dias<=14?'administrativa':dias<=19?'garantia':dias<=30?'extrajudicial':'mais30';
+    const notif=c.acoes?.notificacao?.em;
+    const diasNotif=notif?diasEntre(notif,HOJE_ISO):null;
+    // Sinal de jurídico: 30 dias depois da notificação extrajudicial sem regularização (POP, item 15); sem a notificação
+    // marcada, a partir do 45º dia de atraso (15º dia + 30). Não vale para acordo, jurídico ou garantia que pagou tudo.
+    const juridico=cobs.length>0&&c.situacao==='auto'&&c.garantia_status!=='paga'&&saldo>0.009&&(diasNotif!=null?diasNotif>=30:dias>=45);
+    const rescisao=cobs.some(x=>/rescis/i.test(x.tipo||''));
+    const parcelas=cobs.some(x=>x.parcela);
+    const mecob=cobs.length>0&&dias>30&&saldo>0.009&&!c.mecob_em&&c.situacao!=='juridico'&&!garPendente;
+    const acoes=acoesDo(c,{dias,cobs,gar,semGar,col,juridico,garDesconhecida});
+    const pendentes=acoes.filter(a=>!a.feita&&!a.futura&&!a.passada).length;
+    return {cobs,total,antiga,dias,gar,semGar,saldo,garPendente,garDesconhecida,col,juridico,rescisao,parcelas,mecob,acoes,pendentes,diasNotif};
+  }
+  function classeDias(d,col){if(col==='regularizado')return 'd0';return d<=4?'d1':d<=14?'d2':d<=19?'d3':d<=30?'d4':'d5'}
+
+  function acoesDo(c,x){
+    const L=[],feito=k=>c.acoes?.[k];
+    // ate: último dia em que a providência faz sentido (a amigável é do 1º ao 4º dia); depois disso, sem marcar, ela vai para
+    // "etapas anteriores" e não conta como pendente.
+    const add=(k,dia,txt,obs,ate=Infinity)=>{const f=feito(k);L.push({k,dia,txt,obs,feita:!!f,quem:f,futura:!f&&x.dias<dia&&x.col!=='regularizado',passada:!f&&x.dias>ate&&x.col!=='regularizado'})};
+    if(x.col==='regularizado'){
+      add('baixa',0,'Confirmar a baixa no sistema','A cobrança só é encerrada depois da quitação confirmada.');
+      add('spc',0,'Consultar o SPC e, se houver negativação, pedir a exclusão em até 5 dias',feito('negativacao')?'Este contrato foi negativado pela Cobrança.':'');
+      add('arquivar',0,'Arquivar o cartão','Use o botão Arquivar, à direita.');
+      return L;
+    }
+    add('conferir',1,'Conferir se o pagamento compensou antes de cobrar','No Seu Fiador a compensação leva de 1 a 3 dias. Se já pagou, peça para desconsiderar a mensagem.',4);
+    if(x.garDesconhecida)add('garantia_conf',1,'Confirmar a garantia do contrato no Superlógica','Escolha a garantia à direita para o quadro mostrar o prazo de acionamento.');
+    add('amigavel',1,'Cobrança amigável pelo Blip (ou WhatsApp, telefone, e-mail): informar o débito e o vencimento e pedir o comprovante','Até o 4º dia, PIX na chave vigente sai sem multa e juros. Comprovante no grupo COMUNICAÇÃO FINANCEIRA (ex.: AP000 – Nome do locatário).',4);
+    add('locador',5,'Informar o locador sobre a inadimplência','O repasse pode ser afetado. Mantenha o locador informado de acordos, garantia e previsão de pagamento.');
+    add('administrativa',5,'Cobrança administrativa: acompanhamento ativo (Blip, WhatsApp, telefone, e-mail)','A partir do 5º dia, dispensa de multa e juros só com autorização do locador.');
+    add('notificacao',15,'Enviar a notificação extrajudicial (quitação ou desocupação)','Modelo nos materiais da empresa. Acompanhe o prazo de 30 dias da notificação; a cobrança continua.');
+    add('negativacao',15,'Negativar o CPF/CNPJ no SPC','Arte "Processo de cobrança", etapa 3.1: no 15º dia, para todos.');
+    if(!x.semGar&&x.gar&&x.gar!=='CAUÇÃO'&&x.gar!=='ALUGUEL ANTECIPADO'){
+      const p=PRAZO_GAR[x.gar];
+      add('acionar',x.gar==='ALPOP'?15:(p||15),`Acionar a garantia (${x.gar})`,x.gar==='ALPOP'?'Alpop é garantia própria; informações pelo WhatsApp.':p?`Prazo de acionamento: ${p}º dia de atraso (POP). Negociação ou promessa não pode fazer perder o prazo.`:'Sem prazo no POP: confira o manual da garantia. Na arte, a etapa Garantia vai do 15º ao 31º dia.');
+    }
+    add('saida',20,'Notificação jurídica extrajudicial pedindo a saída do imóvel','Arte "Processo de cobrança", etapa 5: a partir do 20º dia.');
+    if(x.juridico||feito('juridico_docs'))add('juridico_docs',0,'Organizar os documentos (checklist do Drive da Cobrança) e mandar o link da pasta ao grupo do Jurídico','Depois, marque a situação como Jurídico.');
+    return L;
+  }
+
+  // ---------- Dados: banco ou demonstração ----------
+  const api=DEMO?demoApi():{
+    async carregar(){
+      const [c,a,i,m]=await Promise.all([
+        tudo('cob_cartoes','*','cliente',q=>q.eq('arquivado',false)),
+        tudo('cob_cobrancas','id_interno,cartao_id,referencia,numero,vencimento,valor,tipo,parcela,observacao,aberta','vencimento',q=>q.eq('aberta',true)),
+        db.from('cob_importacoes').select('*').order('criado_em',{ascending:false}).limit(30).then(r=>{if(r.error)throw r.error;return r.data}),
+        db.from('cob_mecob').select('*').order('mes',{ascending:false}).limit(24).then(r=>{if(r.error)throw r.error;return r.data})]);
+      return {cartoes:c,abertas:a,importacoes:i,mecobs:m};
+    },
+    async cobrancasDe(id){const {data,error}=await db.from('cob_cobrancas').select('*').eq('cartao_id',id).order('vencimento');if(error)throw error;return data},
+    async historico(id){const {data,error}=await db.from('cob_historico').select('*').eq('cartao_id',id).order('criado_em',{ascending:false}).limit(300);if(error)throw error;return data},
+    async salvar(id,patch){const {data,error}=await db.from('cob_cartoes').update(patch).eq('id',id).select().single();if(error)throw error;return data},
+    async registrar(id,tipo,texto){const {error}=await db.from('cob_historico').insert({cartao_id:id,tipo,texto,autor:meuEmail});if(error)throw error},
+    async importar(arq,ini,fim,itens){const {data,error}=await db.rpc('cob_importar',{p_arquivo:arq,p_ini:ini,p_fim:fim,p_itens:itens});if(error)throw error;return data},
+    async mecobConfirmar(mes,itens){const {error}=await db.rpc('cob_mecob_confirmar',{p_mes:mes,p_itens:itens});if(error)throw error},
+    async ligacoes(id){const {data,error}=await db.rpc('cob_ligacoes',{p_cartao:id});if(error)throw error;return data},
+    async arquivados(){return (await tudo('cob_cartoes','id,referencias,cliente,arquivado_em','cliente',q=>q.eq('arquivado',true))).map(comRefs)}
+  };
+  async function tudo(tabela,campos,ordem,filtro){
+    const all=[];
+    for(let from=0;;from+=1000){
+      let q=db.from(tabela).select(campos);if(filtro)q=filtro(q);if(ordem)q=q.order(ordem);
+      const {data,error}=await q.range(from,from+999);
+      if(error)throw error;all.push(...data);if(data.length<1000)break;
+    }
+    return all;
+  }
+  // Demonstração: mesma lógica do cob_importar, na memória.
+  function demoApi(){
+    const M={cartoes:[],cobs:[],hist:[],imps:[],mecobs:[]};const id=()=>crypto.randomUUID();const agora=()=>new Date().toISOString();
+    const refBase=r=>(String(r).match(/^\s*([A-Za-z]{0,3}\d{3,5})/)||[,String(r).split('/')[0]])[1].toUpperCase();
+    const h=(cartao_id,tipo,texto)=>M.hist.push({id:M.hist.length+1,cartao_id,tipo,texto,autor:meuEmail,criado_em:agora()});
+    return {
+      async carregar(){return {cartoes:M.cartoes.filter(c=>!c.arquivado).map(c=>({...c,referencias:[...c.referencias]})),abertas:M.cobs.filter(c=>c.aberta).map(c=>({...c})),importacoes:[...M.imps].reverse(),mecobs:[...M.mecobs]}},
+      async cobrancasDe(cid){return M.cobs.filter(c=>c.cartao_id===cid).sort((a,b)=>a.vencimento<b.vencimento?-1:1)},
+      async historico(cid){return M.hist.filter(x=>x.cartao_id===cid).slice().reverse()},
+      async salvar(cid,patch){const c=M.cartoes.find(x=>x.id===cid);Object.assign(c,patch,{atualizado_em:agora(),atualizado_por:meuEmail});if('arquivado' in patch)c.arquivado_em=patch.arquivado?agora():null;return {...c}},
+      async registrar(cid,tipo,texto){h(cid,tipo,texto)},
+      async importar(arq,ini,fim,itens){
+        const imp={id:id(),criado_em:agora(),criado_por:meuEmail,arquivo:arq,periodo_ini:ini,periodo_fim:fim,qtd:itens.length,total:0,novas:0,baixadas:0,cartoes_novos:0};let reabertas=0;const criados=new Set();
+        for(const it of itens){
+          imp.total+=+it.valor||0;const chave=it.codigo?'cli:'+it.codigo:'ref:'+it.referencia;let c=M.cartoes.find(x=>x.chave===chave);
+          if(!c){c={id:id(),chave,referencias:[it.referencia],refs_base:[refBase(it.referencia)],cliente:it.cliente||'',cliente_codigo:it.codigo,situacao:'auto',garantia:null,garantia_origem:null,garantia_status:null,garantia_valor:null,promessa_em:null,acoes:{},mecob_em:null,arquivado:false,criado_em:agora()};
+            M.cartoes.push(c);criados.add(c.id);imp.cartoes_novos++;h(c.id,'sistema',`Cartão criado pela importação do arquivo do sistema (${arq}).`)}
+          else{if(c.arquivado){c.arquivado=false;c.arquivado_em=null}
+            if(!c.referencias.includes(it.referencia)){c.referencias.push(it.referencia);c.refs_base.push(refBase(it.referencia));if(!criados.has(c.id))h(c.id,'sistema',`Outro contrato do mesmo cliente entrou no cartão: ${it.referencia}.`)}}
+          const ex=M.cobs.find(x=>x.id_interno===it.id_interno);
+          if(!ex){imp.novas++;if(!criados.has(c.id))h(c.id,'sistema',`Nova cobrança em aberto: vencimento ${br(it.vencimento)}, ${brl(it.valor)}.`);M.cobs.push({...it,cartao_id:c.id,aberta:true,importacao_id:imp.id})}
+          else{if(!ex.aberta){reabertas++;h(c.id,'sistema',`A cobrança de ${br(it.vencimento)} voltou a aparecer em aberto no sistema.`)}Object.assign(ex,it,{cartao_id:c.id,aberta:true,baixada_em:null})}
+        }
+        if(ini&&fim)for(const x of M.cobs)if(x.aberta&&x.vencimento>=ini&&x.vencimento<=fim&&!itens.some(i=>i.id_interno===x.id_interno)){x.aberta=false;x.baixada_em=agora();imp.baixadas++;h(x.cartao_id,'sistema',`A cobrança de ${br(x.vencimento)} (${brl(x.valor)}) saiu da lista do sistema: paga ou baixada.`)}
+        M.imps.push(imp);return {qtd:itens.length,total:imp.total,novas:imp.novas,reabertas,baixadas:imp.baixadas,cartoes_novos:imp.cartoes_novos};
+      },
+      async mecobConfirmar(mes,itens){if(M.mecobs.some(m=>m.mes===mes))throw new Error('A lista deste mês já foi confirmada');M.mecobs.unshift({mes,itens,total:itens.reduce((s,i)=>s+i.saldo,0),confirmado_em:agora(),confirmado_por:meuEmail});
+        for(const i of itens){const c=M.cartoes.find(x=>x.id===i.cartao_id);c.mecob_em=HOJE_ISO;h(c.id,'sistema',`Incluído na lista da Mecob de ${mes.slice(5,7)}/${mes.slice(0,4)} (saldo ${brl(i.saldo)}).`)}},
+      async ligacoes(){return []},
+      async arquivados(){return M.cartoes.filter(c=>c.arquivado).map(c=>comRefs({...c}))}
+    };
+  }
+
+  // ---------- Acesso ----------
+  async function refreshSession(){
+    if(DEMO){meuEmail='demonstracao';$('#demoFaixa').hidden=false;show('app');if(!booted){booted=true;await carregar()}return}
+    const {data:{session}}=await db.auth.getSession();
+    $('#barActions').hidden=!session;
+    if(!session){show('gate');return}
+    meuEmail=session.user.email;$('#who').textContent=meuEmail;
+    const [q,s]=await Promise.all([db.rpc('pode_cobranca'),db.rpc('pode_saidas')]);
+    if(q.error||q.data!==true){show('denied');return}
+    $('#deptLinks').innerHTML=' · <a href="departamento.html?d=cobranca">Cobrança</a>'+(s.data?' · <a href="saidas.html">Saídas e distratos</a>':'');
+    show('app');
+    if(!booted){booted=true;await carregar()}
+  }
+  function show(id){for(const s of ['gate','denied','app'])$('#'+s).hidden=s!==id}
+  $('#loginForm').onsubmit=async e=>{
+    e.preventDefault();const form=e.currentTarget,f=new FormData(form),msg=$('#loginMsg');msg.hidden=true;
+    const {error}=await db.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('senha'))});
+    if(error){msg.textContent='Não foi possível entrar: e-mail ou senha incorretos.';msg.hidden=false;return}
+    form.reset();
+  };
+  const sair=async()=>{if(db)await db.auth.signOut({scope:'local'});booted=false;cartoes=[]};
+  $('#logout').onclick=sair;$('#deniedLogout').onclick=sair;
+
+  async function carregar(){
+    try{
+      const d=await api.carregar();
+      cartoes=d.cartoes.map(comRefs);abertas=d.abertas;importacoes=d.importacoes;mecobs=d.mecobs;
+      renderTudo();
+      const pedido=PARAMS.get('c');if(pedido&&!aberto){const c=cartoes.find(x=>x.id===pedido);if(c)abrir(c)}
+    }catch(e){console.error(e);$('#resumo').textContent='Não foi possível carregar o quadro: '+(e.message||e)}
+  }
+  function renderTudo(){renderResumo();renderAvisos();renderFiltros();render();renderImportacoes();renderMecob()}
+
+  // ---------- Topo ----------
+  function renderResumo(){
+    const ativos=cartoes.map(c=>({c,i:info(c)})).filter(x=>x.i.cobs.length);
+    const total=ativos.reduce((s,x)=>s+x.i.total,0);
+    const ult=importacoes[0];
+    $('#resumo').innerHTML=`${ativos.length} contrato(s) em atraso · ${abertas.length} cobrança(s) · <b>${brl(total)}</b> em aberto`
+      +(ult?` · último envio do sistema em ${dataHora(ult.criado_em)} (${safe(nome(ult.criado_por))})`:' · nenhum arquivo enviado ainda');
+  }
+  function mesRef(d=HOJE){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-01`}
+  function renderAvisos(){
+    const av=[];const ult=importacoes[0];
+    if(!ult)av.push(`<div class="aviso azul">Para começar, envie o PDF das cobranças pendentes do Superlógica.<button class="secondary" data-ir="importar">Enviar arquivo</button></div>`);
+    else{const d=diasEntre(ult.criado_em,HOJE_ISO);if(d>=2)av.push(`<div class="aviso">O último arquivo do sistema foi enviado há ${d} dias. Envie o de hoje para o quadro mostrar o que já foi pago.<button class="secondary" data-ir="importar">Enviar arquivo</button></div>`)}
+    const lista=listaMecob();
+    if(HOJE.getDate()>=25&&!mecobs.some(m=>m.mes===mesRef())&&lista.entra.length)av.push(`<div class="aviso" style="background:#f7f4fc;border-color:#d8cdef;color:#4a3478">Lista da Mecob de ${MESES_LONGOS[HOJE.getMonth()]} pronta para conferir: ${lista.entra.length} caso(s), ${brl(lista.entra.reduce((s,x)=>s+x.i.saldo,0))}.<button class="secondary" data-ir="mecob">Conferir e confirmar</button></div>`);
+    const jur=cartoes.filter(c=>info(c).juridico).length;
+    if(jur)av.push(`<div class="aviso" style="background:#fdf3f2;border-color:#e7b9b5;color:#8f2c26">⚖ ${jur} caso(s) com sinal de encaminhar ao jurídico.<button class="secondary" data-filtro="jur">Ver quais</button></div>`);
+    $('#avisos').innerHTML=vista==='quadro'?av.join(''):'';
+    const n=HOJE.getDate()>=25&&!mecobs.some(m=>m.mes===mesRef())?lista.entra.length:0;
+    $('#contMecob').textContent=n;$('#contMecob').hidden=!n;
+  }
+  $('#avisos').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ir)mudarVista(b.dataset.ir);if(b.dataset.filtro){$('#fMais').value=b.dataset.filtro;render()}};
+  function renderFiltros(){
+    const atual=$('#fGarantia').value;const gs=[...new Set(cartoes.map(c=>nomeGar(c.garantia)).filter(Boolean))].sort();
+    $('#fGarantia').innerHTML='<option value="">Todas as garantias</option>'+gs.map(g=>`<option>${safe(g)}</option>`).join('')+'<option value="-">Garantia a confirmar</option>';
+    $('#fGarantia').value=atual;
+  }
+  for(const el of ['#fBusca','#fGarantia','#fMais'])$(el).addEventListener('input',()=>render());
+  function mudarVista(v){
+    vista=v;document.querySelectorAll('[data-vista]').forEach(b=>b.classList.toggle('on',b.dataset.vista===v));
+    $('#board').hidden=v!=='quadro';$('#filtros').hidden=v!=='quadro';$('#vImportar').hidden=v!=='importar';$('#vMecob').hidden=v!=='mecob';
+    renderAvisos();if(v==='mecob')renderMecob();
+  }
+  document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>mudarVista(b.dataset.vista));
+
+  // ---------- Quadro ----------
+  function passa(c,i){
+    const b=semAcento($('#fBusca').value).trim(),g=$('#fGarantia').value,m=$('#fMais').value;
+    if(b){const alvo=semAcento(`${c.referencia} ${c.cliente} ${(c.refs_base||[]).join(' ')} ${c.cliente_codigo||''}`);if(!b.split(/\s+/).every(p=>alvo.includes(p)))return false}
+    if(g==='-'&&!i.garDesconhecida)return false;if(g&&g!=='-'&&i.gar!==g)return false;
+    if(m==='jur'&&!i.juridico)return false;if(m==='mecob'&&!i.mecob)return false;if(m==='pend'&&!i.pendentes)return false;
+    if(m==='resc'&&!i.rescisao)return false;if(m==='semgar'&&!i.garDesconhecida)return false;
+    return true;
+  }
+  function cartaoHtml(c,i){
+    const chips=[];
+    chips.push(i.gar?`<span class="chip gar">${safe(i.gar)}</span>`:`<span class="chip gar vazio">garantia?</span>`);
+    if(c.garantia_status==='acionada')chips.push('<span class="chip">garantia acionada</span>');
+    if(c.garantia_status==='paga_parcial'||c.garantia_status==='negada')chips.push(`<span class="chip">${c.garantia_status==='negada'?'garantia negou':'garantia pagou parte'}</span>`);
+    if(i.juridico)chips.push('<span class="chip jur">⚖ jurídico</span>');
+    if(c.mecob_em)chips.push(`<span class="chip mecob ok">Mecob ${brCurto(c.mecob_em)}</span>`);else if(i.mecob)chips.push('<span class="chip mecob">Mecob</span>');
+    if(i.rescisao)chips.push('<span class="chip resc">rescisão</span>');
+    if(i.parcelas)chips.push('<span class="chip acordo">parcelado</span>');
+    if(c.promessa_em)chips.push(`<span class="chip prom">promessa ${brCurto(c.promessa_em)}</span>`);
+    const n=i.cobs.length;
+    return `<button class="kcard" data-id="${c.id}">
+      <div class="chips">${chips.join('')}</div>
+      <div class="t">${safe(c.cliente||c.referencia)}</div><div class="c" title="${safe(c.referencia)}">${safe(refsCurto(c))}${c.referencias.length>1?` · ${c.referencias.length} contratos`:''}</div>
+      <div class="meta">${n?`<span class="dias ${classeDias(i.dias,i.col)}">${i.dias}º dia</span><span>${n>1?n+' cobranças':'venc. '+brCurto(i.antiga)}</span>`:'<span class="dias d0">em dia</span>'}<span class="valor">${n?brl(i.total):''}</span></div>
+      ${i.pendentes?`<div class="pend">${i.pendentes} providência(s) a fazer</div>`:(n?'<div class="pend ok">providências em dia</div>':'')}
+    </button>`;
+  }
+  function render(){
+    const board=$('#board');const sl=board.scrollLeft;
+    const lista=cartoes.map(c=>({c,i:info(c)})).filter(x=>passa(x.c,x.i));
+    board.innerHTML=COLS.map(col=>{
+      const itens=lista.filter(x=>x.i.col===col.k).sort((a,b)=>b.i.dias-a.i.dias||b.i.total-a.i.total);
+      const lim=mostrar[col.k]?itens.length:LIMITE;const soma=itens.reduce((s,x)=>s+x.i.total,0);
+      return `<section class="kcol"><div class="kcol-head" style="border-top-color:${col.cor}"><div class="l1"><h3>${col.nome}</h3><span class="n">${itens.length}</span></div><small>${col.sub}</small>${soma?`<small class="soma">${brl(soma)}</small>`:''}</div>
+        <div class="kcol-body">${itens.slice(0,lim).map(x=>cartaoHtml(x.c,x.i)).join('')||'<p class="vazio-col">Nenhum cartão.</p>'}
+        ${itens.length>lim?`<button class="mais" data-mais="${col.k}">Mostrar mais ${itens.length-lim}</button>`:''}</div></section>`;
+    }).join('');
+    board.scrollLeft=sl;
+  }
+  $('#board').onclick=e=>{
+    const m=e.target.closest('[data-mais]');if(m){mostrar[m.dataset.mais]=true;render();return}
+    const k=e.target.closest('.kcard');if(k){const c=cartoes.find(x=>x.id===k.dataset.id);if(c)abrir(c)}
+  };
+
+  // ---------- Cartão ----------
+  const dlg=$('#cardDialog');
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+  dlg.addEventListener('close',()=>{aberto=null;if(!DEMO&&PARAMS.get('c'))history.replaceState(null,'',location.pathname)});
+  $('#cGarantia').innerHTML='<option value="">Garantia a confirmar</option>'+GARANTIAS.map(g=>`<option>${g}</option>`).join('');
+
+  async function abrir(c){
+    aberto=c;$('#cComentario').value='';preencher();dlg.open||dlg.showModal();
+    carregarCobs(c);carregarHist(c);carregarLig(c);
+  }
+  function preencher(){
+    const c=aberto;if(!c)return;const i=info(c);const col=COLS.find(x=>x.k===i.col);
+    $('#cTitulo').textContent=`${c.cliente||'—'} · ${c.referencia}`;
+    $('#cOnde').innerHTML=`Coluna <b>${col.nome}</b>`+(i.cobs.length?` · <span class="dias ${classeDias(i.dias,i.col)}">${i.dias}º dia de atraso</span>`:'')+(c.cliente_codigo?` · cliente ${safe(c.cliente_codigo)} no Superlógica`:'');
+    // Sinal de jurídico
+    const jb=$('#cJur');
+    if(i.juridico){jb.innerHTML=`<strong>⚖ Encaminhar ao jurídico</strong><span class="msg" style="color:#8f2c26">${i.diasNotif!=null?`A notificação extrajudicial foi enviada há ${i.diasNotif} dias e o débito não foi regularizado.`:`São ${i.dias} dias de atraso sem pagamento, acordo ou garantia que cubra tudo (a notificação extrajudicial não foi marcada como enviada).`} Organize os documentos pelo checklist do Drive da Cobrança, mande o link da pasta ao grupo do Jurídico e mude a situação para Jurídico.</span>`;jb.hidden=false}
+    else jb.hidden=true;
+    // Providências
+    const acaoHtml=a=>`<label class="acao ${a.feita?'feita':''} ${a.futura?'futura':''}"><input type="checkbox" data-acao="${a.k}" ${a.feita?'checked':''}>
+      <span><b>${safe(a.txt)}</b>${a.obs?`<small>${safe(a.obs)}</small>`:''}${a.feita?`<small>Feito em ${br(a.quem.em)}${a.quem.por?' por '+safe(nome(a.quem.por)):''}</small>`:''}</span>
+      ${a.dia&&!a.feita&&!a.passada&&i.col!=='regularizado'?`<span class="quando ${a.futura?'':'agora'}">${a.futura?'a partir do '+a.dia+'º dia':'agora'}</span>`:''}</label>`;
+    const passadas=i.acoes.filter(a=>a.passada);
+    $('#cAcoes').innerHTML=(i.acoes.filter(a=>!a.passada).map(acaoHtml).join('')||'<p class="msg">Nada a fazer.</p>')
+      +(passadas.length?`<details><summary class="msg" style="cursor:pointer">Etapas anteriores sem marcação (${passadas.length})</summary><div style="display:grid;gap:8px;margin-top:8px">${passadas.map(acaoHtml).join('')}</div></details>`:'');
+    // Resumo
+    $('#cResumo').innerHTML=`<dt>Em aberto</dt><dd>${brl(i.total)}</dd><dt>Cobranças</dt><dd>${i.cobs.length}</dd><dt>Mais antiga</dt><dd>${i.antiga?br(i.antiga):'—'}</dd>`
+      +(c.garantia_status&&['paga','paga_parcial','aprovada'].includes(c.garantia_status)?`<dt>Saldo não coberto</dt><dd>${brl(i.saldo)}</dd>`:'');
+    // Situação
+    document.querySelectorAll('#cSituacao button').forEach(b=>b.classList.toggle('on',b.dataset.s===c.situacao));
+    $('#cSituacaoTxt').textContent=c.situacao==='acordo'?'Acordo ou parcelamento: o cartão fica na coluna Acordo até as parcelas serem quitadas. Se atrasar, volte para Régua.':c.situacao==='juridico'?'Com a assessoria jurídica: a Cobrança normalmente não cobra mais.':'A coluna segue os dias de atraso da cobrança mais antiga.';
+    $('#cPromessa').value=c.promessa_em||'';
+    // Garantia
+    $('#cGarantia').value=GARANTIAS.includes(i.gar)?i.gar:'';
+    if(i.gar&&!GARANTIAS.includes(i.gar)){$('#cGarantia').insertAdjacentHTML('beforeend',`<option>${safe(i.gar)}</option>`);$('#cGarantia').value=i.gar}
+    $('#cGarStatus').value=c.garantia_status||'';
+    $('#cGarValor').value=c.garantia_valor!=null?(+c.garantia_valor).toLocaleString('pt-BR',{minimumFractionDigits:2}):'';
+    $('#cGarValorBox').hidden=!['aprovada','paga','paga_parcial'].includes(c.garantia_status);
+    const p=PRAZO_GAR[i.gar];
+    $('#cGarInfo').innerHTML=(c.garantia_origem==='contrato'?'Garantia encontrada no quadro de contratos. ':c.garantia_origem==='saidas'?'Garantia encontrada na etiqueta do cartão de saída. ':'')
+      +(i.gar==='ALPOP'?'Alpop: garantia própria.':i.gar==='CAUÇÃO'?'Caução: negativar no SPC a partir do 15º dia.':p?`Acionar até o ${p}º dia de atraso (POP).`:i.gar&&!i.semGar?'Confira o prazo no manual da garantia.':'')
+      +(i.rescisao?' Em rescisão, o acionamento é de 30 a 60 dias a partir da entrega das chaves.':'');
+    // Mecob
+    const mb=$('#cMecob');
+    if(c.mecob_em)mb.innerHTML=`<span class="lbl">Mecob</span><span class="msg">Enviado na lista de ${br(c.mecob_em)}.</span>`;
+    else if(i.mecob)mb.innerHTML=`<span class="lbl">Mecob</span><span class="msg">Entra na lista do dia 25: mais de 30 dias e saldo não coberto de <b>${brl(i.saldo)}</b>.</span>`;
+    else if(i.cobs.length&&i.dias>30&&i.garPendente)mb.innerHTML=`<span class="lbl">Mecob</span><span class="msg">Aguardando a garantia. Quando ela responder, informe a situação e o valor para o quadro calcular o saldo.</span>`;
+    else mb.innerHTML=`<span class="lbl">Mecob</span><span class="msg">${i.cobs.length?(i.dias>30?'Sem saldo descoberto.':`Só com mais de 30 dias de atraso (hoje: ${i.dias}).`):'Sem cobrança em aberto.'}</span>`;
+    $('#cArquivar').textContent=c.arquivado?'Desarquivar':'Arquivar';
+    $('#cArquivar').title=i.cobs.length&&!c.arquivado?'Ainda há cobrança em aberto: o cartão volta sozinho se a cobrança vier no próximo arquivo.':'';
+  }
+  async function carregarCobs(c){
+    $('#cCobs').innerHTML='<tr><td class="msg">Carregando…</td></tr>';
+    try{const l=await api.cobrancasDe(c.id);if(aberto!==c)return;
+      const ab=l.filter(x=>x.aberta),bx=l.filter(x=>!x.aberta);
+      const linha=x=>`<tr class="${x.aberta?'':'baixada'}"><td>${br(x.vencimento)}${x.aberta?`<small>${Math.max(0,diasEntre(x.vencimento,HOJE_ISO))}º dia</small>`:`<small>baixa ${x.baixada_em?br(x.baixada_em):''}</small>`}</td>
+        <td>${c.referencias.length>1&&x.referencia?`<b>${safe(x.referencia)}</b> · `:''}${safe(x.tipo||'Aluguel/encargos')}${x.parcela?`<small>${safe(x.parcela)}</small>`:''}${x.observacao?`<small>${safe(x.observacao)}</small>`:''}<small>cobrança ${safe(x.numero||x.id_interno)}</small></td><td class="num">${brl(x.valor)}</td></tr>`;
+      $('#cCobs').innerHTML='<tr><th>Vencimento</th><th>Tipo e observação</th><th style="text-align:right">Valor</th></tr>'+(ab.map(linha).join('')||'<tr><td colspan="3" class="msg">Nenhuma em aberto.</td></tr>')
+        +(bx.length?`<tr><td colspan="3"><small style="margin-top:6px">Saíram da lista do sistema (${bx.length}):</small></td></tr>`+bx.map(linha).join(''):'');
+    }catch(e){$('#cCobs').innerHTML=`<tr><td class="msg error">${safe(e.message)}</td></tr>`}
+  }
+  async function carregarHist(c){
+    $('#cHist').innerHTML='<p class="msg">Carregando…</p>';
+    try{const l=await api.historico(c.id);if(aberto!==c)return;
+      $('#cHist').innerHTML=l.map(h=>`<div class="h ${h.tipo}"><small>${dataHora(h.criado_em)} · ${safe(h.tipo==='sistema'?'Sistema':nome(h.autor))}${h.trello_id&&!/^gardif:/.test(h.trello_id)?' · <span class="chip" style="font-size:.62rem;padding:0 5px">Trello</span>':''}</small>${h.tipo==='comentario'?`<div class="txt">${safe(h.texto)}</div>`:`<div>${safe(h.texto)}</div>`}</div>`).join('')||'<p class="msg">Sem registros.</p>';
+    }catch(e){$('#cHist').innerHTML=`<p class="msg error">${safe(e.message)}</p>`}
+  }
+  async function carregarLig(c){
+    $('#cLigLista').textContent='Carregando…';
+    try{const l=await api.ligacoes(c.id);if(aberto!==c)return;
+      const s=l.filter(x=>x.origem==='saidas'),q=l.filter(x=>x.origem==='contrato');
+      $('#cLigLista').innerHTML=(s.map(x=>`<a href="saidas.html?c=${x.id}" target="_blank" rel="noopener">Saídas: ${safe(x.titulo)} <small>· ${safe(x.arquivado?'arquivado':x.coluna)}</small></a>`).join('')
+        +q.map(x=>`<span class="msg" style="display:block;margin-top:4px">Contrato: ${safe(x.titulo)} <small>· ${safe(x.coluna)}${x.garantia?' · '+safe(x.garantia):''}</small></span>`).join('')
+        +(c.trello_urls||[]).filter(u=>/^https:\/\/trello\.com\//.test(u)).map((u,n)=>`<a href="${safe(u)}" target="_blank" rel="noopener">Cartão ${n+1} no Trello antigo ↗</a>`).join(''))||'Nenhum cartão de saída ou contrato com este imóvel.';
+    }catch(e){$('#cLigLista').textContent='Não foi possível carregar.'}
+  }
+  async function salvar(patch,texto){
+    const c=aberto;if(!c)return;
+    try{const novo=await api.salvar(c.id,patch);Object.assign(c,novo);if(texto)await api.registrar(c.id,'acao',texto);
+      preencher();render();renderResumo();renderAvisos();carregarHist(c);
+    }catch(e){toast('Não foi possível salvar: '+e.message);preencher()}
+  }
+  $('#cAcoes').onchange=e=>{
+    const k=e.target.dataset.acao;if(!k)return;const a=info(aberto).acoes.find(x=>x.k===k);
+    const acoes={...(aberto.acoes||{})};
+    if(e.target.checked)acoes[k]={em:HOJE_ISO,por:meuEmail};else delete acoes[k];
+    salvar({acoes},(e.target.checked?'Feito: ':'Desmarcado: ')+a.txt);
+  };
+  $('#cSituacao').onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.dataset.s===aberto.situacao)return;
+    const nomes={auto:'Régua (pelos dias de atraso)',acordo:'Acordo',juridico:'Jurídico'};
+    salvar({situacao:b.dataset.s},'Situação: '+nomes[b.dataset.s]);
+  };
+  $('#cPromessa').onchange=e=>{const v=e.target.value||null;salvar({promessa_em:v},v?`Nova data combinada com o locatário: ${br(v)}`:'Nova data combinada retirada')};
+  $('#cGarantia').onchange=e=>{const v=e.target.value||null;salvar({garantia:v,garantia_origem:v?'manual':null,...(v==='SEM GARANTIA'?{garantia_status:'sem_garantia'}:{})},v?`Garantia: ${v}`:'Garantia a confirmar')};
+  $('#cGarStatus').onchange=e=>{const v=e.target.value||null;const t=e.target.selectedOptions[0].textContent;salvar({garantia_status:v,...(['aprovada','paga','paga_parcial'].includes(v)?{}:{garantia_valor:null})},'Garantia: '+(v?t.toLowerCase():'situação não informada'))};
+  $('#cGarValor').onchange=e=>{const v=numero(e.target.value);salvar({garantia_valor:v},v!=null?`Valor da garantia: ${brl(v)}`:'Valor da garantia retirado')};
+  $('#cComentar').onclick=async()=>{
+    const t=$('#cComentario').value.trim();if(!t||!aberto)return;
+    try{await api.registrar(aberto.id,'comentario',t);$('#cComentario').value='';carregarHist(aberto)}catch(e){toast('Não foi possível registrar: '+e.message)}
+  };
+  $('#cArquivar').onclick=async()=>{
+    const c=aberto;const i=info(c);
+    if(!c.arquivado&&i.cobs.length&&!await confirmar(`Ainda há ${i.cobs.length} cobrança(s) em aberto neste contrato (${brl(i.total)}).\nArquivar mesmo assim? Se a cobrança vier no próximo arquivo do sistema, o cartão volta para o quadro.`,'Arquivar'))return;
+    await salvar({arquivado:!c.arquivado},c.arquivado?'Cartão desarquivado':'Cartão arquivado');
+    if(c.arquivado){cartoes=cartoes.filter(x=>x!==c);dlg.close();render();renderResumo();toast('Cartão arquivado')}
+    else if(!cartoes.includes(c)){cartoes.push(c);render()}
+  };
+  // Arquivados
+  let arqCache=null;
+  $('#btnArquivados').onclick=async()=>{$('#arqDialog').showModal();$('#arqBusca').value='';$('#arqLista').innerHTML='<p class="msg">Carregando…</p>';try{arqCache=await api.arquivados();listaArq()}catch(e){$('#arqLista').innerHTML=`<p class="msg error">${safe(e.message)}</p>`}};
+  $('#arqBusca').oninput=()=>listaArq();
+  function listaArq(){
+    const b=semAcento($('#arqBusca').value).trim();
+    const l=(arqCache||[]).filter(c=>!b||b.split(/\s+/).every(p=>semAcento(c.referencia+' '+c.cliente).includes(p))).slice(0,200);
+    $('#arqLista').innerHTML=l.map(c=>`<button class="arq-item" data-id="${c.id}"><strong>${safe(c.referencia)} · ${safe(c.cliente)}</strong><small>arquivado ${c.arquivado_em?br(c.arquivado_em):''}</small></button>`).join('')||'<p class="msg">Nenhum cartão arquivado.</p>';
+  }
+  $('#arqLista').onclick=async e=>{
+    const b=e.target.closest('[data-id]');if(!b)return;
+    let c=(arqCache||[]).find(x=>x.id===b.dataset.id);
+    if(!DEMO){const {data}=await db.from('cob_cartoes').select('*').eq('id',c.id).single();c=comRefs(data)}
+    $('#arqDialog').close();abrir(c);
+  };
+
+  // ---------- Leitura do PDF do Superlógica ----------
+  // O PDF é a tela "Cobranças com Vencimento" impressa: o texto vem com as letras separadas por espaço ("A P 0 5 9 3 / 1").
+  // A leitura usa a posição de cada texto: as colunas Vencimento, Cliente e Valor do cabeçalho, e a linha da referência do
+  // contrato (na coluna Cliente) como início de cada cobrança.
+  let pdfjsPronto=null;
+  function carregarPdfjs(){
+    if(!pdfjsPronto)pdfjsPronto=new Promise((ok,erro)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+      s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';ok()};s.onerror=()=>erro(new Error('Não foi possível carregar o leitor de PDF'));document.head.append(s)});
+    return pdfjsPronto;
+  }
+  const junta=s=>String(s).replace(/\s+/g,'');
+  // Nome sem espaços entre as palavras ("JoaoDaSilvaSouza"): separa nas maiúsculas.
+  const nomeDe=s=>junta(s).replace(/Cepnãoinformado/gi,'').replace(/([a-zà-öø-ÿ0-9.])([A-ZÀ-ÖØ-Þ])/g,'$1 $2').replace(/([A-ZÀ-ÖØ-Þ])([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ])/g,'$1 $2').trim();
+  const obsDe=s=>s.replace(/comNN:[\d\/]+/g,'').replace(/Observaçãointerna:/g,'Obs.: ').replace(/\(Cobrançaclonada\(?idinterno:(\d+)\)?\)/g,'(clonada de $1)').replace(/\s+/g,' ').trim();
+  async function lerPdf(arquivo){
+    await carregarPdfjs();
+    const doc=await pdfjsLib.getDocument({data:await arquivo.arrayBuffer()}).promise;
+    const regs=[],avisos=[],todos=[];let cab=null,titulo='',status='',rodape=null,aReceber=null;
+    for(let p=1;p<=doc.numPages;p++){
+      const pg=await doc.getPage(p);const tc=await pg.getTextContent();
+      const it=tc.items.filter(t=>t.str.trim()).map(t=>({s:t.str,j:junta(t.str),x:t.transform[4],y:t.transform[5],p}));
+      if(p===1){
+        const linhas={};it.forEach(t=>{const k=Object.keys(linhas).find(y=>Math.abs(y-t.y)<=2)??t.y;(linhas[k]=linhas[k]||[]).push(t)});
+        const ord=Object.keys(linhas).sort((a,b)=>b-a).map(y=>linhas[y].sort((a,b)=>a.x-b.x).map(t=>t.s).join(' ').replace(/\s+/g,' ').trim());
+        titulo=ord.find(l=>/^Cobranças com/i.test(l))||'';status=ord.find(l=>/^Status:/i.test(l))||'';
+        // Resumo do topo: "58 cobranças a receber". A tela do Superlógica lista só as primeiras 50: se o PDF tiver menos
+        // cobranças que o resumo, a lista veio cortada.
+        const ar=ord.find(l=>/^\d+\s+cobranças a receber/i.test(l));if(ar)aReceber=+ar.match(/^\d+/)[0];
+      }
+      const hv=it.find(t=>t.s.trim()==='Vencimento'),hc=it.find(t=>t.s.trim()==='Cliente'),hval=it.find(t=>t.s.trim()==='Valor');
+      if(hc&&hval)cab={venc:hv?hv.x:hc.x-50,cli:hc.x,val:hval.x,y:hc.y};
+      if(!cab){avisos.push(`Página ${p}: cabeçalho da tabela não encontrado.`);continue}
+      const rod=it.find(t=>/^Listando/.test(t.s));
+      if(rod){const linha=it.filter(t=>Math.abs(t.y-rod.y)<2).sort((a,b)=>a.x-b.x).map(t=>t.s).join(' ');const m=linha.match(/Listando\s+(\d+)\s+cobranças?\s+de\s+(\d+)\s+clientes?.*?R\$\s*([\d.]+,\d\d)/i);if(m)rodape={qtd:+m[1],clientes:+m[2],total:numero(m[3])}}
+      const fora=t=>(rod&&Math.abs(t.y-rod.y)<2)||/^Olá\.?\s*Precisa de ajuda/i.test(t.s.trim())||(hc&&t.y>=hc.y-1);
+      const ancoras=it.filter(t=>!fora(t)&&Math.abs(t.x-cab.cli)<3&&/^[A-Z]{0,4}\d+[A-Z0-9_\-]*\/[\d\/]*\d$/.test(t.j)&&!/^cobrança/i.test(t.j)).sort((a,b)=>b.y-a.y);
+      const grupos=ancoras.map(a=>({a,itens:[],mesma:it.filter(t=>Math.abs(t.y-a.y)<1.5&&t.x>a.x+1&&t.x<cab.val-150).sort((p,q)=>p.x-q.x).map(t=>t.s).filter(s=>s.trim()&&s.trim()!=='-')}));
+      // O que fica acima da primeira referência da página é o resto da última cobrança da página anterior (quebra de página).
+      const anterior=todos[todos.length-1],topo=ancoras.length?ancoras[0].y:-Infinity;
+      it.forEach(t=>{if(ancoras.includes(t)||fora(t))return;
+        if(t.y>topo+2){if(anterior&&t.y>40)anterior.itens.push({...t,cont:true});return}
+        let g=null;for(const gr of grupos)if(gr.a.y>=t.y-2)g=gr;if(g&&g.a.y-t.y<80)g.itens.push(t)});
+      todos.push(...grupos);
+    }
+    for(const {a,itens,mesma} of todos){
+      {
+        const r={referencia:a.j,codigo:mesma[0]?junta(mesma[0]):'',cliente:nomeDe(mesma.slice(1).join(' ')),pagina:a.p,obs:[]};
+        // Na linha da referência fica o nome do cliente; data e valor podem cair nela quando a cobrança quebra de página.
+        for(const t of itens.filter(t=>t.cont||Math.abs(t.y-a.y)>=1.5||t.x<cab.cli-5||t.x>cab.val-60).sort((p,q)=>p.p-q.p||q.y-p.y||p.x-q.x)){
+          const s=t.s.trim(),j=t.j;
+          if(/^\d\d\/\d\d\/\d{4}$/.test(s)&&t.x<cab.cli)r.vencimento=s.split('/').reverse().join('-');
+          else if(/^Atrasado há \d+d$/i.test(s))r.atrasoPdf=+s.match(/\d+/)[0];
+          else if(t.x<cab.cli-5)continue;
+          else if(/^[\d.]+,\d\d$/.test(s)&&t.x>cab.val-60)r.valor=numero(s);
+          else if(t.x>cab.val-60)r.tipo=(r.tipo?r.tipo+'; ':'')+s;
+          else if(/^cobrança\d/i.test(j)){const m=j.match(/^cobrança(\d+)(?:\(idinterno(\d+)\))?/i);if(m){r.numero=m[1];r.id_interno=m[2]||m[1]}}
+          else if(/^Parcela\d+de\d+/i.test(j)){r.parcela=j.replace(/^Parcela(\d+)de(\d+).*/i,'Parcela $1 de $2');const resto=j.replace(/^Parcela\d+de\d+/i,'');if(resto)r.obs.push(resto)}
+          else if(t.x<cab.val-150&&s!=='.')r.obs.push(j);
+        }
+        r.observacao=obsDe(r.obs.join(' '));delete r.obs;
+        regs.push(r);
+      }
+    }
+    // Período pelo título: "em Nov/2026" ou "de 01/11/2026 até 09/11/2026".
+    let ini=null,fim=null;const t=titulo.replace(/_/g,'/');
+    let m=t.match(/em\s+([A-Za-zçÇ]{3})\w*\/(\d{4})/i);
+    if(m){const mi=MESES.findIndex(x=>semAcento(x)===semAcento(m[1]).slice(0,3));if(mi>=0){const a=+m[2];ini=`${a}-${pad(mi+1)}-01`;fim=iso(new Date(a,mi+1,0,12))}}
+    m=t.match(/em\s+(\d{4})\s*$/i);if(m){ini=`${m[1]}-01-01`;fim=`${m[1]}-12-31`}
+    m=t.match(/de\s+(\d\d)\/(\d\d)\/(\d{4})\s+at[ée]\s+(\d\d)\/(\d\d)\/(\d{4})/i);
+    if(m){ini=`${m[3]}-${m[2]}-${m[1]}`;fim=`${m[6]}-${m[5]}-${m[4]}`}
+    const incompletas=regs.filter(r=>!r.id_interno||!r.vencimento||r.valor==null);
+    const total=regs.reduce((s,r)=>s+(r.valor||0),0);
+    const confere=!!rodape&&rodape.qtd===regs.length&&Math.abs(rodape.total-total)<0.01&&!incompletas.length;
+    const completa=aReceber==null||regs.length>=aReceber;
+    const pendentes=/Pendentes/i.test(status);
+    // Só entram as cobranças já vencidas: a régua começa no 1º dia de atraso (antes disso o aviso é automático do sistema).
+    const aVencer=regs.filter(r=>r.vencimento&&r.vencimento>=HOJE_ISO).length;
+    return {arquivo:arquivo.name,titulo,status,ini,fim,regs,rodape,total,confere,completa,aReceber,incompletas,pendentes,avisos,aVencer,clientes:new Set(regs.map(r=>r.codigo)).size};
+  }
+
+  // ---------- Enviar arquivo ----------
+  const lidos=[];
+  const drop=$('#drop');
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');receber([...e.dataTransfer.files])});
+  $('#arquivo').onchange=e=>{receber([...e.target.files]);e.target.value=''};
+  async function receber(arqs){
+    for(const a of arqs){
+      if(!/\.pdf$/i.test(a.name)&&a.type!=='application/pdf'){toast(`${a.name} não é PDF`);continue}
+      const item={arquivo:a.name,lendo:true};lidos.unshift(item);renderLidos();
+      try{Object.assign(item,await lerPdf(a),{lendo:false})}catch(e){console.error(e);Object.assign(item,{lendo:false,erro:e.message||String(e)})}
+      renderLidos();
+    }
+  }
+  function renderLidos(){
+    $('#lidos').innerHTML=lidos.map((r,n)=>{
+      if(r.lendo)return `<div class="arq"><strong>${safe(r.arquivo)}</strong><span class="msg">Lendo o PDF…</span></div>`;
+      if(r.erro)return `<div class="arq"><strong>${safe(r.arquivo)}</strong><span class="erro">Não foi possível ler: ${safe(r.erro)}</span></div>`;
+      const periodo=r.ini?`${br(r.ini)} a ${br(r.fim)}`:'não identificado';
+      const baixa=r.confere&&r.completa&&r.ini&&r.pendentes;
+      const corte=!r.completa?`<span class="erro">⚠ Lista cortada: o resumo do PDF diz ${r.aReceber} cobranças a receber, mas a tela listou só ${r.regs.length}. No Superlógica, carregue a lista inteira (role até o fim e clique para carregar mais, até sumir o botão) antes de salvar o PDF. Este envio só acrescenta: nenhuma cobrança recebe baixa.</span>`:'';
+      const conf=r.confere?`<span class="ok">✔ Conferido com o rodapé do PDF: ${r.rodape.qtd} cobranças, ${r.rodape.clientes} clientes, ${brl(r.rodape.total)}.</span>`
+        :`<span class="atencao">⚠ ${r.rodape?`O rodapé do PDF diz ${r.rodape.qtd} cobranças e ${brl(r.rodape.total)}; a leitura achou ${r.regs.length} e ${brl(r.total)}.`:'O rodapé "Listando … cobranças" não foi encontrado.'}${r.incompletas.length?` ${r.incompletas.length} cobrança(s) sem número, vencimento ou valor ficam de fora.`:''}</span>`;
+      return `<div class="arq">
+        <div class="row" style="justify-content:space-between"><strong>${safe(r.arquivo)}</strong>${r.gravado?'<span class="ok">Gravado no quadro</span>':''}</div>
+        <span class="msg">${safe(r.titulo||'Título não encontrado')} · ${safe(r.status||'status não encontrado')} · período ${periodo}</span>
+        ${conf}
+        ${corte}
+        ${r.aVencer?`<span class="msg">${r.aVencer} cobrança(s) ainda não venceram e ficam de fora (a régua começa no 1º dia de atraso).</span>`:''}
+        ${!r.pendentes?'<span class="atencao">⚠ O filtro de status não é "Pendentes": o arquivo só acrescenta cobranças, sem dar baixa nas que sumiram.</span>':''}
+        ${r.pendentes&&r.completa&&!baixa?'<span class="atencao">Como a leitura não bateu com o rodapé ou o período não foi identificado, este envio só acrescenta cobranças: nenhuma recebe baixa.</span>':''}
+        ${r.avisos.map(a=>`<span class="atencao">${safe(a)}</span>`).join('')}
+        <details><summary class="link" style="padding-left:0">Ver as ${r.regs.length} cobranças lidas</summary><div class="scroll" style="margin-top:6px"><table class="tabela"><tr><th>Contrato</th><th>Cliente</th><th>Vencimento</th><th>Tipo</th><th style="text-align:right">Valor</th></tr>
+          ${r.regs.map(x=>`<tr><td>${safe(x.referencia)}</td><td>${safe(x.cliente)}</td><td>${x.vencimento?br(x.vencimento):'<span class="erro">?</span>'}</td><td>${safe([x.tipo,x.parcela].filter(Boolean).join(' · '))}${x.observacao?`<small class="muted" style="display:block">${safe(x.observacao)}</small>`:''}</td><td class="num">${x.valor!=null?brl(x.valor):'<span class="erro">?</span>'}</td></tr>`).join('')}</table></div></details>
+        ${r.gravado?`<span class="msg">${safe(r.gravado)}</span>`:`<div class="row"><button class="primary" data-gravar="${n}" ${r.gravando||!r.regs.length?'disabled':''}>${r.gravando?'Gravando…':'Gravar no quadro'}</button><button class="secondary" data-tirar="${n}">Descartar</button></div>`}
+      </div>`;
+    }).join('');
+  }
+  $('#lidos').onclick=async e=>{
+    const t=e.target.closest('[data-tirar]');if(t){lidos.splice(+t.dataset.tirar,1);renderLidos();return}
+    const g=e.target.closest('[data-gravar]');if(!g)return;const r=lidos[+g.dataset.gravar];if(!r||r.gravando)return;
+    const itens=r.regs.filter(x=>x.id_interno&&x.vencimento&&x.valor!=null&&x.vencimento<HOJE_ISO).map(x=>({id_interno:x.id_interno,numero:x.numero,referencia:x.referencia,codigo:x.codigo,cliente:x.cliente,vencimento:x.vencimento,valor:x.valor,tipo:x.tipo||'',parcela:x.parcela||'',observacao:x.observacao||''}));
+    const baixa=r.confere&&r.completa&&r.ini&&r.pendentes&&r.ini<HOJE_ISO;
+    // A baixa vale só até ontem: o que vence de hoje em diante não entra no quadro.
+    const ontem=iso(new Date(HOJE.getTime()-864e5)),fim=baixa?(r.fim<ontem?r.fim:ontem):null;
+    if(!itens.length){toast('Nenhuma cobrança vencida neste arquivo');return}
+    r.gravando=true;renderLidos();
+    try{
+      const s=await api.importar(r.arquivo,baixa?r.ini:null,fim,itens);
+      r.gravado=`${s.qtd} cobranças gravadas: ${s.cartoes_novos} cartão(ões) novo(s), ${s.novas} cobrança(s) nova(s)${s.reabertas?`, ${s.reabertas} reaberta(s)`:''}, ${s.baixadas} baixa(s).`;
+      toast('Arquivo gravado no quadro');await carregar();
+    }catch(err){toast('Não foi possível gravar: '+err.message)}
+    r.gravando=false;renderLidos();
+  };
+  function renderImportacoes(){
+    $('#importacoes').innerHTML=importacoes.length?`<table class="tabela"><tr><th>Quando</th><th>Quem</th><th>Arquivo</th><th>Período</th><th style="text-align:right">Cobranças</th><th style="text-align:right">Novas</th><th style="text-align:right">Baixas</th><th style="text-align:right">Total</th></tr>`
+      +importacoes.map(i=>`<tr><td>${dataHora(i.criado_em)}</td><td>${safe(nome(i.criado_por))}</td><td>${safe(i.arquivo||'')}</td><td>${i.periodo_ini?`${br(i.periodo_ini)} a ${br(i.periodo_fim)}`:'sem baixa'}</td><td class="num">${i.qtd}</td><td class="num">${i.novas}</td><td class="num">${i.baixadas}</td><td class="num">${brl(i.total)}</td></tr>`).join('')+'</table>':'<p class="msg">Nenhum envio ainda.</p>';
+  }
+
+  // ---------- Mecob ----------
+  function listaMecob(){
+    const todos=cartoes.map(c=>({c,i:info(c)})).filter(x=>x.i.cobs.length&&x.i.dias>30&&x.c.situacao!=='juridico'&&!x.c.mecob_em);
+    return {entra:todos.filter(x=>x.i.mecob).sort((a,b)=>b.i.dias-a.i.dias),aguardando:todos.filter(x=>x.i.garPendente),coberto:todos.filter(x=>!x.i.mecob&&!x.i.garPendente)};
+  }
+  let mecobDesmarcados=new Set();
+  function renderMecob(){
+    const sel=$('#mecobMes');const atual=sel.value||mesRef();
+    const meses=[...new Set([mesRef(),...mecobs.map(m=>m.mes)])].sort().reverse();
+    sel.innerHTML=meses.map(m=>`<option value="${m}">${MESES_LONGOS[+m.slice(5,7)-1]} de ${m.slice(0,4)}</option>`).join('');sel.value=meses.includes(atual)?atual:mesRef();
+    const mes=sel.value,conf=mecobs.find(m=>m.mes===mes);
+    $('#mecobTitulo').textContent=`Lista da Mecob · ${MESES_LONGOS[+mes.slice(5,7)-1]}`;
+    const corpo=$('#mecobCorpo');
+    if(conf){
+      corpo.innerHTML=`<div class="card"><p class="ok" style="margin:0">Lista confirmada em ${dataHora(conf.confirmado_em)} por ${safe(nome(conf.confirmado_por))}: ${conf.itens.length} caso(s), ${brl(conf.total)}.</p>
+        <div class="scroll" style="margin-top:10px"><table class="tabela"><tr><th>Contrato</th><th>Cliente</th><th style="text-align:right">Dias</th><th style="text-align:right">Saldo enviado</th></tr>${conf.itens.map(x=>`<tr><td>${safe(x.referencia)}</td><td>${safe(x.cliente)}</td><td class="num">${x.dias}</td><td class="num">${brl(x.saldo)}</td></tr>`).join('')}</table></div>
+        <div class="row" style="margin-top:10px"><button class="secondary" data-copiar="conf">Copiar a lista</button></div></div>`;
+      return;
+    }
+    if(mes!==mesRef()){corpo.innerHTML='<div class="card"><p class="msg" style="margin:0">Nenhuma lista confirmada neste mês.</p></div>';return}
+    const l=listaMecob();const dia=HOJE.getDate();
+    const linha=(x,marca)=>`<tr class="clic" data-abrir="${x.c.id}">${marca?`<td><input type="checkbox" data-marca="${x.c.id}" ${mecobDesmarcados.has(x.c.id)?'':'checked'} aria-label="Incluir ${safe(x.c.referencia)}"></td>`:''}<td>${safe(x.c.referencia)}</td><td>${safe(x.c.cliente)}</td><td class="num">${x.i.dias}</td><td>${safe(x.i.gar||'a confirmar')}${x.c.garantia_status?` · ${safe($('#cGarStatus').querySelector(`option[value="${x.c.garantia_status}"]`)?.textContent.toLowerCase()||'')}`:''}</td><td class="num">${brl(x.i.total)}</td><td class="num"><b>${brl(x.i.saldo)}</b></td></tr>`;
+    const cab=marca=>`<tr>${marca?'<th></th>':''}<th>Contrato</th><th>Cliente</th><th style="text-align:right">Dias</th><th>Garantia</th><th style="text-align:right">Em aberto</th><th style="text-align:right">Saldo</th></tr>`;
+    const marcados=l.entra.filter(x=>!mecobDesmarcados.has(x.c.id));
+    const semGar=l.entra.filter(x=>x.i.garDesconhecida).length;
+    corpo.innerHTML=`<div class="card" style="display:grid;gap:10px">
+        <div class="row" style="justify-content:space-between"><h3 style="font-size:1rem">Entram na lista (${l.entra.length})</h3><span class="msg">${dia>=25?'A lista do mês está fechada para conferência.':`Prévia: a lista fecha no dia 25 (faltam ${25-dia} dia(s)). Até lá ela muda com os pagamentos e as garantias.`}</span></div>
+        ${semGar?`<p class="atencao" style="margin:0">${semGar} caso(s) com a garantia a confirmar: confira antes de enviar (se a garantia ainda vai pagar, desmarque).</p>`:''}
+        ${l.entra.length?`<div class="scroll"><table class="tabela">${cab(true)}${l.entra.map(x=>linha(x,true)).join('')}</table></div>
+        <div class="row"><button class="primary" id="mecobConfirmar" ${dia<25||!marcados.length?'disabled':''}>Confirmar lista de ${MESES_LONGOS[HOJE.getMonth()]} (${marcados.length} caso(s), ${brl(marcados.reduce((s,x)=>s+x.i.saldo,0))})</button><button class="secondary" data-copiar="lista">Copiar a lista</button></div>
+        ${dia<25?'<p class="msg" style="margin:0">O botão de confirmar libera no dia 25.</p>':''}`:'<p class="msg" style="margin:0">Nenhum caso com mais de 30 dias e saldo não coberto.</p>'}
+      </div>
+      ${l.aguardando.length?`<div class="card"><h3 style="font-size:1rem">Aguardando a garantia (${l.aguardando.length})</h3><p class="msg">Mais de 30 dias, mas a garantia ainda não respondeu. Quando responder, informe no cartão a situação e o valor pago.</p><div class="scroll"><table class="tabela">${cab(false)}${l.aguardando.map(x=>linha(x,false)).join('')}</table></div></div>`:''}
+      ${l.coberto.length?`<details class="card"><summary class="link" style="padding-left:0">Mais de 30 dias e cobertos pela garantia (${l.coberto.length})</summary><div class="scroll"><table class="tabela">${cab(false)}${l.coberto.map(x=>linha(x,false)).join('')}</table></div></details>`:''}`;
+  }
+  $('#mecobMes').onchange=()=>renderMecob();
+  $('#mecobCorpo').onclick=async e=>{
+    const m=e.target.closest('[data-marca]');if(m){m.checked?mecobDesmarcados.delete(m.dataset.marca):mecobDesmarcados.add(m.dataset.marca);renderMecob();return}
+    const cp=e.target.closest('[data-copiar]');
+    if(cp){const conf=mecobs.find(x=>x.mes===$('#mecobMes').value);
+      const linhas=cp.dataset.copiar==='conf'?conf.itens.map(x=>`${x.referencia}\t${x.cliente}\t${x.dias} dias\t${brl(x.saldo)}`):listaMecob().entra.filter(x=>!mecobDesmarcados.has(x.c.id)).map(x=>`${x.c.referencia}\t${x.c.cliente}\t${x.i.dias} dias\t${brl(x.i.saldo)}`);
+      try{await navigator.clipboard.writeText(linhas.join('\n'));toast('Lista copiada')}catch{toast('Não foi possível copiar')}return}
+    if(e.target.id==='mecobConfirmar'){
+      const itens=listaMecob().entra.filter(x=>!mecobDesmarcados.has(x.c.id)).map(x=>({cartao_id:x.c.id,referencia:x.c.referencia,cliente:x.c.cliente,dias:x.i.dias,saldo:Math.round(x.i.saldo*100)/100}));
+      if(!itens.length)return;
+      if(!await confirmar(`Confirmar a lista da Mecob de ${MESES_LONGOS[HOJE.getMonth()]}?\n${itens.length} caso(s), ${brl(itens.reduce((s,x)=>s+x.saldo,0))}.\n\nDepois, lance os casos no portal da Mecob. Os cartões ficam marcados como enviados.`,'Confirmar lista'))return;
+      try{await api.mecobConfirmar(mesRef(),itens);mecobDesmarcados.clear();toast('Lista da Mecob confirmada');await carregar()}catch(err){toast('Não foi possível confirmar: '+err.message)}
+      return;
+    }
+    if(e.target.closest('input'))return;
+    const a=e.target.closest('[data-abrir]');if(a){const c=cartoes.find(x=>x.id===a.dataset.abrir);if(c)abrir(c)}
+  };
+
+  if(DEMO)refreshSession();
+  else{db.auth.onAuthStateChange(()=>setTimeout(()=>refreshSession().catch(console.error),0));}
+</script>
+</body>
+</html>
