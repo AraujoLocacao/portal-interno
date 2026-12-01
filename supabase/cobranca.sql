@@ -95,6 +95,10 @@ create table if not exists public.cob_historico (
 
 create index if not exists cob_historico_cartao_idx on public.cob_historico (cartao_id, criado_em desc);
 
+-- Cobrança tirada do quadro (01/12/2026: as marcadas no Superlógica como extra do PROPRIETÁRIO, EXTRA_PROP, não são dívida
+-- do locatário). Fica fechada e a importação não a reabre.
+alter table public.cob_cobrancas add column if not exists ignorada_em timestamptz, add column if not exists ignorada_motivo text;
+
 -- Histórico importado do Trello "COBRANÇA 2026" (01/12/2026): id da ação no Trello, para sincronizar de novo sem duplicar.
 alter table public.cob_historico add column if not exists trello_id text unique;
 alter table public.cob_cartoes add column if not exists trello_urls text[] not null default '{}';
@@ -240,6 +244,11 @@ begin
     if coalesce(v_it ->> 'id_interno', '') = '' or coalesce(v_it ->> 'referencia', '') = '' then continue; end if;
     v_total := v_total + coalesce((v_it ->> 'valor')::numeric, 0);
 
+    -- Cobrança tirada do quadro (ex.: extra do proprietário): continua fora, mesmo vindo de novo no arquivo.
+    if exists (select 1 from public.cob_cobrancas where id_interno = v_it ->> 'id_interno' and ignorada_em is not null) then
+      update public.cob_cobrancas set vista_em = now() where id_interno = v_it ->> 'id_interno';
+      continue;
+    end if;
     v_ref := v_it ->> 'referencia'; v_base := public.cob_ref_base(v_ref);
     v_chave := case when coalesce(v_it ->> 'codigo', '') <> '' then 'cli:' || (v_it ->> 'codigo') else 'ref:' || v_ref end;
     select id into v_cartao from public.cob_cartoes where chave = v_chave;

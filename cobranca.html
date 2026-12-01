@@ -581,10 +581,10 @@
     $('#cCobs').innerHTML='<tr><td class="msg">Carregando…</td></tr>';
     try{const l=await api.cobrancasDe(c.id);if(aberto!==c)return;
       const ab=l.filter(x=>x.aberta),bx=l.filter(x=>!x.aberta);
-      const linha=x=>`<tr class="${x.aberta?'':'baixada'}"><td>${br(x.vencimento)}${x.aberta?`<small>${Math.max(0,diasEntre(x.vencimento,HOJE_ISO))}º dia</small>`:`<small>baixa ${x.baixada_em?br(x.baixada_em):''}</small>`}</td>
-        <td>${c.referencias.length>1&&x.referencia?`<b>${safe(x.referencia)}</b> · `:''}${safe(x.tipo||'Aluguel/encargos')}${x.parcela?`<small>${safe(x.parcela)}</small>`:''}${x.observacao?`<small>${safe(x.observacao)}</small>`:''}<small>cobrança ${safe(x.numero||x.id_interno)}</small></td><td class="num">${brl(x.valor)}</td></tr>`;
+      const linha=x=>`<tr class="${x.aberta?'':'baixada'}"><td>${br(x.vencimento)}${x.aberta?`<small>${Math.max(0,diasEntre(x.vencimento,HOJE_ISO))}º dia</small>`:(x.ignorada_em?`<small>fora do quadro ${br(x.ignorada_em)}</small>`:`<small>baixa ${x.baixada_em?br(x.baixada_em):''}</small>`)}</td>
+        <td>${c.referencias.length>1&&x.referencia?`<b>${safe(x.referencia)}</b> · `:''}${safe(x.tipo||'Aluguel/encargos')}${x.parcela?`<small>${safe(x.parcela)}</small>`:''}${x.observacao?`<small>${safe(x.observacao)}</small>`:''}${x.ignorada_motivo?`<small><b>${safe(x.ignorada_motivo)}</b></small>`:''}<small>cobrança ${safe(x.numero||x.id_interno)}</small></td><td class="num">${brl(x.valor)}</td></tr>`;
       $('#cCobs').innerHTML='<tr><th>Vencimento</th><th>Tipo e observação</th><th style="text-align:right">Valor</th></tr>'+(ab.map(linha).join('')||'<tr><td colspan="3" class="msg">Nenhuma em aberto.</td></tr>')
-        +(bx.length?`<tr><td colspan="3"><small style="margin-top:6px">Saíram da lista do sistema (${bx.length}):</small></td></tr>`+bx.map(linha).join(''):'');
+        +(bx.length?`<tr><td colspan="3"><small style="margin-top:6px">Pagas, baixadas ou tiradas do quadro (${bx.length}):</small></td></tr>`+bx.map(linha).join(''):'');
     }catch(e){$('#cCobs').innerHTML=`<tr><td class="msg error">${safe(e.message)}</td></tr>`}
   }
   async function carregarHist(c){
