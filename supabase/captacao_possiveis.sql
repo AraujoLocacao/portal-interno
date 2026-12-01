@@ -47,6 +47,11 @@ create table if not exists public.captacao_possiveis (
 -- Só o tipo de canal: o número do telefone NÃO é guardado. Anúncio sem nenhum canal não entra na lista.
 alter table public.captacao_possiveis add column if not exists contato text;
 
+-- Devolução automática (01/12/2026, pedido da gerência): cartão parado 7 dias na primeira coluna volta para a lista.
+-- Guarda de quem voltou e quando, para a aba mostrar "Devolvido por ...".
+alter table public.captacao_possiveis add column if not exists devolvido_em timestamptz;
+alter table public.captacao_possiveis add column if not exists devolvido_de text;
+
 create index if not exists captacao_possiveis_situacao_idx on public.captacao_possiveis (situacao, visto_em);
 
 alter table public.captacao_possiveis enable row level security;
@@ -60,7 +65,7 @@ returns table (id uuid, fonte text, link text, titulo text, tipo text, valor num
                cidade text, bairro text, rua text, cep text, area numeric, quartos int, banheiros int, vagas int,
                anunciado_em date, encontrado_em timestamptz, visto_em timestamptz, nosso_ref text, nosso_tipo text,
                nosso_info text, situacao text, pego_por text, pego_em timestamptz, descartado_por text,
-               descartado_em timestamptz, motivo text, contato text)
+               descartado_em timestamptz, motivo text, contato text, devolvido_em timestamptz, devolvido_de text)
 language sql
 stable
 security definer
@@ -68,7 +73,8 @@ set search_path = public
 as $$
   select p.id, p.fonte, p.link, p.titulo, p.tipo, p.valor, p.condominio, p.iptu, p.cidade, p.bairro, p.rua, p.cep,
          p.area, p.quartos, p.banheiros, p.vagas, p.anunciado_em, p.encontrado_em, p.visto_em, p.nosso_ref, p.nosso_tipo,
-         p.nosso_info, p.situacao, coalesce(q.nome, p.pego_por), p.pego_em, p.descartado_por, p.descartado_em, p.motivo, p.contato
+         p.nosso_info, p.situacao, coalesce(q.nome, p.pego_por), p.pego_em, p.descartado_por, p.descartado_em, p.motivo, p.contato,
+         p.devolvido_em, p.devolvido_de
     from public.captacao_possiveis p
     left join public.captacao_quadros q on q.id = p.pego_quadro
    where public.pode_captacao()
@@ -98,6 +104,8 @@ declare
   v_cartao uuid;
   v_brl text;
   v_desc text;
+  v_abertos int;
+  v_msg text;
 begin
   select * into v_q from public.captacao_quadros where not modelo and ativo and lower(email) = v_email order by posicao limit 1;
   if v_q.id is null then
@@ -117,6 +125,15 @@ begin
   if v_col is null then
     raise exception 'O seu quadro não tem colunas';
   end if;
+  -- Limite de 5 por vez (01/12/2026, pedido da gerência): conta os possíveis clientes dela ainda na primeira coluna.
+  -- Libera vaga quem passa o cartão para a próxima coluna ou arquiva.
+  select count(*) into v_abertos
+    from public.captacao_possiveis p
+    join public.captacao_cartoes c on c.id = p.cartao_id
+   where p.situacao = 'pego' and c.quadro_id = v_q.id and c.coluna_id = v_col and c.arquivado_em is null;
+  if v_abertos >= 5 then
+    raise exception 'Você já está com % possíveis clientes em % (limite: 5 por vez). Para pegar outro, passe algum para a próxima coluna ou arquive os que não deram certo.', v_abertos, v_colnome;
+  end if;
   -- Etiqueta "PROSPECÇÃO DIGITAL IMOBILIÁRIA" (pedido da gerência em 11/11/2026): marca o que veio desta lista, para
   -- acompanhar quantos imóveis captados e fechados saíram da prospecção digital. Criada no quadro se ainda não existir.
   insert into public.captacao_etiquetas (quadro_id, nome, cor) values (v_q.id, 'PROSPECÇÃO DIGITAL IMOBILIÁRIA', 'pink')
@@ -124,6 +141,14 @@ begin
   select coalesce(array_agg(id), '{}') into v_etq from public.captacao_etiquetas
    where quadro_id = v_q.id and (upper(nome) = upper(coalesce(v_p.cidade, '')) or nome = 'PROSPECÇÃO DIGITAL IMOBILIÁRIA');
   v_brl := case when v_p.valor is null then '' else 'R$ ' || translate(to_char(v_p.valor, 'FM999,999,990'), ',', '.') end;
+  -- Mensagem pronta para o chat do anúncio (01/12/2026). A aba tem o mesmo texto no botão "Copiar mensagem".
+  v_msg := 'Olá! Tudo bem? Vi o seu anúncio'
+        || coalesce(' de ' || nullif(lower(trim(regexp_replace(regexp_replace(coalesce(v_p.tipo, ''), '^aluguel\s*-\s*', '', 'i'), '\s*padr[ãa]o\s*$', '', 'i'))), ''), '')
+        || ' para alugar'
+        || coalesce(' em ' || nullif(v_p.bairro, ''), ' na ' || nullif(split_part(coalesce(v_p.rua, ''), ',', 1), ''), '')
+        || '. Sou ' || v_q.nome || ', da Araujo Locação, imobiliária de Itajaí especializada em aluguel. '
+        || 'Cuidamos de tudo para o proprietário: divulgação, visitas, análise do inquilino, contrato e cobrança do aluguel. '
+        || 'Posso te explicar como funciona, sem compromisso? Prefere conversar por aqui ou por telefone?';
   v_desc := 'Possível cliente: anúncio do próprio dono na ' || case v_p.fonte when 'olx' then 'OLX' else 'Eemovel' end
          || ', encontrado em ' || to_char(v_p.encontrado_em at time zone 'America/Sao_Paulo', 'DD/MM/YYYY') || E'.\n\n'
          || coalesce(v_p.titulo, '') || E'\n'
@@ -137,7 +162,9 @@ begin
          || case when v_p.nosso_ref is not null then E'\n\nATENÇÃO: parecido com o ' || v_p.nosso_ref || ' do CRM (' || coalesce(v_p.nosso_info, '') || '). Confira antes de ligar.' else '' end
          || E'\n\nAnúncio: ' || coalesce(v_p.link, '')
          || coalesce(E'\nContato pelo anúncio: ' || replace(replace(nullif(v_p.contato, ''), 'chat', 'chat da ' || case v_p.fonte when 'olx' then 'OLX' else 'origem' end), 'site', 'formulário do site'), '')
+         || E'\n\nMensagem sugerida para o chat (copie e cole):\n' || v_msg
          || E'\n\nPara falar com o dono, abra o anúncio e use o chat ou o botão de telefone do próprio site.'
+         || E'\nAtenção: se o cartão ficar 7 dias parado nesta coluna, sem comentário, ele volta para a lista de Possíveis clientes.'
          || E'\nPara achar o telefone do dono: Eemovel > Pesquisa de proprietários e moradores (brokers.eemovel.com.br/consulta), '
          || 'com a rua e o número. Pesquisar é grátis; o "Ver mais" com contato gasta 1 crédito. Em prédio, pergunte antes o número do apartamento no chat.';
   insert into public.captacao_cartoes (quadro_id, coluna_id, posicao, titulo, descricao, etiquetas, criado_por)
@@ -189,3 +216,47 @@ $$;
 
 revoke execute on function public.captacao_descartar_possivel(uuid, text, boolean) from public, anon;
 grant execute on function public.captacao_descartar_possivel(uuid, text, boolean) to authenticated;
+
+-- Devolução automática (01/12/2026, pedido da gerência). Todo dia às 7h: o possível cliente que está há 7 dias parado
+-- na primeira coluna do quadro (sem comentário, sem mudança de coluna, sem edição) é arquivado no quadro e volta para a
+-- lista, para outra captadora poder pegar. Os cartões pegos antes de 01/12/2026 contam os 7 dias a partir dessa data.
+create or replace function public.captacao_devolver_parados()
+returns int
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  r record;
+  n int := 0;
+begin
+  for r in
+    select p.id as pid, c.id as cid, q.nome as qnome
+      from public.captacao_possiveis p
+      join public.captacao_cartoes c on c.id = p.cartao_id
+      join public.captacao_quadros q on q.id = c.quadro_id
+     where p.situacao = 'pego' and c.arquivado_em is null
+       and c.coluna_id = (select k.id from public.captacao_colunas k where k.quadro_id = c.quadro_id order by k.posicao limit 1)
+       and greatest(p.pego_em, c.atualizado_em, timestamptz '2026-12-01 00:00:00-03',
+                    (select max(h.criado_em) from public.captacao_historico h where h.cartao_id = c.id and h.tipo <> 'criado'))
+           < now() - interval '7 days'
+       for update of p
+  loop
+    update public.captacao_cartoes set arquivado_em = now() where id = r.cid;
+    insert into public.captacao_historico (cartao_id, tipo, texto, autor)
+    values (r.cid, 'comentario', 'Devolvido à lista de Possíveis clientes: 7 dias parado nesta coluna, sem andamento. Outra captadora pode pegar.', 'Portal');
+    insert into public.captacao_historico (cartao_id, tipo, autor) values (r.cid, 'arquivado', 'Portal');
+    update public.captacao_possiveis
+       set situacao = 'novo', pego_quadro = null, pego_por = null, pego_em = null, cartao_id = null,
+           devolvido_em = now(), devolvido_de = r.qnome
+     where id = r.pid;
+    n := n + 1;
+  end loop;
+  return n;
+end;
+$$;
+
+revoke execute on function public.captacao_devolver_parados() from public, anon, authenticated;
+
+-- 7h de Brasília = 10h UTC.
+select cron.schedule('captacao-devolver-parados', '0 10 * * *', 'select public.captacao_devolver_parados()');

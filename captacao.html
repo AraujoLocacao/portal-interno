@@ -230,7 +230,7 @@
   </section>
 
   <section id="tab-possiveis" hidden>
-    <div class="tools"><div class="grow"><h1>Possíveis clientes</h1><p class="sub">Imóveis de aluguel anunciados pelo próprio dono (OLX e Eemovel) em Itajaí e Navegantes, a partir de R$ 4.000. A lista é atualizada nos dias úteis, por volta do meio-dia. Os imóveis que já são da Araujo no CRM ficam de fora; os parecidos aparecem com aviso. A primeira captadora que clicar em <strong>Pegar</strong> recebe o cartão no próprio quadro.</p></div>
+    <div class="tools"><div class="grow"><h1>Possíveis clientes</h1><p class="sub">Imóveis de aluguel anunciados pelo próprio dono (OLX e Eemovel) em Itajaí e Navegantes, a partir de R$ 4.000. A lista é atualizada nos dias úteis, por volta do meio-dia. Os imóveis que já são da Araujo no CRM ficam de fora; os parecidos aparecem com aviso. A primeira captadora que clicar em <strong>Pegar</strong> recebe o cartão no próprio quadro. Cada captadora fica com até <strong>5 por vez</strong> na primeira coluna; cartão parado ali <strong>7 dias</strong>, sem comentário, volta para esta lista.</p></div>
       <select id="possFiltro" aria-label="Filtrar"><option value="">Todos</option><option value="sem">Sem aviso do CRM</option><option value="com">Com aviso do CRM</option></select>
       <select id="possOrdem" aria-label="Ordenar"><option value="valor">Maior valor</option><option value="data">Mais recentes</option></select>
       <input class="busca" id="possBusca" type="search" placeholder="Buscar bairro, rua ou texto" aria-label="Buscar anúncio">
@@ -503,6 +503,10 @@
   // Canal de contato do anúncio (só o tipo; o número não é guardado): "chat" = chat da OLX, "site" = formulário do site.
   const contatoTxt=p=>String(p.contato||'').split(/,\s*/).map(c=>c==='chat'?(p.fonte==='olx'?'chat da OLX':'chat do site'):c==='site'?'pelo site do anúncio':c==='whatsapp'?'WhatsApp':c==='telefone'?'telefone no anúncio':c).join(', ');
   const semAc=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  // Mensagem pronta para o chat do anúncio (01/12/2026). O mesmo texto vai na descrição do cartão (captacao_pegar_possivel).
+  const msgChat=p=>{const t=String(p.tipo||'').replace(/^aluguel\s*-\s*/i,'').replace(/\s*padr[ãa]o\s*$/i,'').trim().toLowerCase();
+    const onde=p.bairro?' em '+p.bairro:p.rua?' na '+String(p.rua).split(',')[0]:'';
+    return `Olá! Tudo bem? Vi o seu anúncio${t?' de '+t:''} para alugar${onde}. Sou ${meuQuadro()?.nome||''}, da Araujo Locação, imobiliária de Itajaí especializada em aluguel. Cuidamos de tudo para o proprietário: divulgação, visitas, análise do inquilino, contrato e cobrança do aluguel. Posso te explicar como funciona, sem compromisso? Prefere conversar por aqui ou por telefone?`};
   async function carregarPossiveis(){
     const {data,error}=await db.rpc('captacao_possiveis_listar');
     if(error){$('#possLista').innerHTML=`<p class="msg error">Não foi possível carregar os possíveis clientes: ${safe(error.message)}</p>`;return}
@@ -517,6 +521,7 @@
     lista.sort((a,b)=>o==='data'?String(b.anunciado_em||b.encontrado_em).localeCompare(String(a.anunciado_em||a.encontrado_em)):(+b.valor||0)-(+a.valor||0));
     const fonte=p=>p.fonte==='olx'?'OLX':'Eemovel';
     const item=p=>{
+      const meuPego=p.situacao==='pego'&&!!meu&&p.pego_por===meu.nome;
       const end=[p.rua,p.bairro,p.cidade?p.cidade.charAt(0)+p.cidade.slice(1).toLowerCase():'',p.cep?p.cep.replace(/^(\d{5})(\d{3})$/,'$1-$2'):''].filter(Boolean).join(', ');
       const med=[p.area?`${+p.area} m²`:'',p.quartos?`${p.quartos} quarto${p.quartos>1?'s':''}`:'',p.banheiros?`${p.banheiros} banh.`:'',p.vagas?`${p.vagas} vaga${p.vagas>1?'s':''}`:''].filter(Boolean).join(' · ');
       const acao=p.situacao==='pego'?`<span class="msg">Pego por <strong>${safe(nome(p.pego_por))}</strong> em ${dataBr(p.pego_em)}</span>`
@@ -526,7 +531,8 @@
         <div class="aviso-meta">${p.cidade?`<span class="cid">${safe(p.cidade)}</span>`:''}<span><strong style="color:var(--ink)">${brl0(p.valor)}</strong>${+p.condominio>1?` + cond. ${brl0(p.condominio)}`:''}</span>${med?`<span>${med}</span>`:''}${p.anunciado_em?`<span>Anunciado em ${dataBr(p.anunciado_em+'T12:00')}</span>`:''}<span>${fonte(p)}</span></div>
         ${end||p.contato?`<div class="aviso-meta">${end?`<span>📍 ${safe(end)}</span>`:''}${p.contato?`<span>💬 Contato: ${safe(contatoTxt(p))}</span>`:''}</div>`:''}
         ${p.nosso_ref?`<div class="arq-aviso" style="font-size:.84rem">⚠️ Parecido com o <strong>${safe(p.nosso_ref)}</strong> do CRM: ${safe(p.nosso_info||'')}. Confira antes de ligar.</div>`:''}
-        ${p.situacao!=='descartado'?`<div class="row" style="gap:4px 14px">${p.situacao==='novo'&&p.link?`<a class="link" style="padding-left:0" href="${safe(p.link)}" target="_blank" rel="noopener noreferrer">Ver anúncio na ${fonte(p)==='OLX'?'OLX':'origem'} ↗</a>`:''}${p.rua?`<button class="link" style="padding-left:0" data-eemovel="${p.id}" title="Copia o endereço e abre a Pesquisa de proprietários e moradores do Eemovel">🔎 Pesquisar dono no Eemovel ↗</button>`:''}</div>`:''}</article>`;
+        ${p.situacao==='novo'&&p.devolvido_de?`<div class="msg" style="font-size:.84rem">↩️ Devolvido por <strong>${safe(p.devolvido_de)}</strong> em ${dataBr(p.devolvido_em)}: 7 dias sem andamento no quadro.</div>`:''}
+        ${p.situacao!=='descartado'?`<div class="row" style="gap:4px 14px">${(p.situacao==='novo'||meuPego)&&p.link?`<a class="link" style="padding-left:0" href="${safe(p.link)}" target="_blank" rel="noopener noreferrer">Ver anúncio na ${fonte(p)==='OLX'?'OLX':'origem'} ↗</a>`:''}${p.rua?`<button class="link" style="padding-left:0" data-eemovel="${p.id}" title="Copia o endereço e abre a Pesquisa de proprietários e moradores do Eemovel">🔎 Pesquisar dono no Eemovel ↗</button>`:''}${meuPego?`<button class="link" style="padding-left:0" data-msg="${p.id}" title="Copia um texto pronto para mandar no chat do anúncio">📋 Copiar mensagem para o chat</button>`:''}</div>`:''}</article>`;
     };
     const outros=possiveis.filter(p=>p.situacao!=='novo');
     $('#possLista').innerHTML=(meu||!novos.length?'':'<p class="msg">Só as captadoras com quadro podem pegar. A gerência acompanha e pode descartar.</p>')
@@ -536,6 +542,10 @@
   ['#possFiltro','#possOrdem','#possBusca'].forEach(s=>$(s).addEventListener('input',pintarPossiveis));
   $('#possAtualizar').onclick=carregarPossiveis;
   $('#possLista').addEventListener('click',async e=>{
+    const mg=e.target.closest('[data-msg]');
+    if(mg){const p=possiveis.find(x=>x.id===mg.dataset.msg);if(!p)return;const t=msgChat(p);
+      try{await navigator.clipboard.writeText(t);toast('Mensagem copiada: abra o anúncio e cole no chat')}catch{prompt('Copie a mensagem:',t)}
+      return}
     const pg=e.target.closest('[data-pegar-poss]'),ds=e.target.closest('[data-descartar]'),df=e.target.closest('[data-desfazer]'),ee=e.target.closest('[data-eemovel]');
     // Pesquisa do dono no Eemovel (teste de 11/11/2026): grátis pesquisar o endereço; 1 crédito no "Ver mais" que tem contato.
     // Funciona bem em casa. Em prédio, precisa do número do apartamento (perguntar no chat do anúncio antes).
