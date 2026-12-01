@@ -78,6 +78,10 @@
     .seguros{padding:14px 20px;margin-bottom:14px}.seguros summary{cursor:pointer;font-weight:800;color:var(--navy)}
     .seg-item{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0}.seg-item.feito{opacity:.75}.seg-item .msg{margin:2px 0 0}
     .seg-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    /* Bonificação da Captação (01/12/2026) */
+    .bon-aviso{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#eef6f2;border:1px solid #cfe3da;color:#1d4d3f;border-radius:12px;padding:12px 16px;margin:0 0 20px;font-size:.92rem}
+    .bon-aviso ul{margin:4px 0 0;padding-left:20px}
+    .bon-bar{height:8px;border-radius:99px;background:#eef2f4;min-width:120px;overflow:hidden}.bon-bar i{display:block;height:100%;background:var(--amber);border-radius:99px}.bon-bar i.ok{background:var(--green)}
     /* Faturas das garantias (24/11/2026) */
     .gar-anexo{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 0}.gar-anexo:first-of-type{border-top:0}
     .gar-anexo h3{margin:0 0 4px;font-size:1.05rem}.gar-anexo .msg{max-width:720px}
@@ -193,6 +197,7 @@
   <div class="dept"><div><div class="area" id="depArea"></div><h1 id="depNome"></h1></div>
     <nav class="tabs" id="tabs" aria-label="Seções do departamento"></nav></div>
   <p class="preview-note" id="previewNote"></p>
+  <div class="bon-aviso" id="bonAviso" hidden></div>
 
   <section id="tab-demandas" data-tab>
     <div class="top">
@@ -281,6 +286,16 @@
       <p class="msg" style="margin:6px 0 0">Inquilinos com garantia em caução que deram aviso de saída (etiqueta CAUÇÃO no quadro Saídas e distratos). A etapa, a vistoria e as chaves acompanham o cartão.</p>
       <div id="caucoesLista"></div></details>
     <div class="card table-card"><div class="table-wrap" style="margin-top:0"><table id="devTable"></table></div></div>
+  </section>
+
+  <section id="tab-bonificacao" data-tab hidden>
+    <div class="top">
+      <div><h2>Bonificação da Captação</h2><p>A captadora que chega a 30 captações no mês (novas + pós, o mesmo "Total captado" do Relatório de captação) adquire direito à bonificação. O aviso aparece aqui e no topo desta página até alguém clicar em "Marcar como paga".</p></div>
+      <div class="bar-actions"><select class="fech-sel" id="bonMes" aria-label="Mês da bonificação"></select><button class="secondary" id="bonAtualizar">Atualizar</button></div>
+    </div>
+    <div class="tiles" id="bonTiles"></div>
+    <div class="card table-card"><div class="table-wrap" style="margin-top:0"><table id="bonTable"></table></div>
+      <p class="msg" style="margin-top:12px">Os números vêm do quadro de cada captadora, do mesmo jeito que no Relatório de captação (inclusive os ajustes feitos à mão). Se uma captação for desfeita no quadro, o número aqui muda também.</p></div>
   </section>
 
   <section id="tab-garantias" data-tab hidden>
@@ -493,7 +508,7 @@
     // devolucoes = cartões do quadro Saídas e distratos na coluna de devolução de caução / pagamento (supabase/saidas_paineis.sql, 03/11/2026).
     // documentos = gerador de contratos em Word (08/10/2026). Os modelos ficam no bucket privado, em ferramentas/financeiro-rh/.
     // garantias = anexos da Porto e da Too + resultado da conferência mensal das 7 garantias (supabase/garantias_faturas.sql, 24/11/2026).
-    {slug:'financeiro-rh',publicado:true,limpo:true,nome:'Gestão Financeira / RH',area:'Liderança',papel:'Gestão direta',ref:'Colaborador / fornecedor',extras:['rh','fechamento','documentos','devolucoes','garantias'],
+    {slug:'financeiro-rh',publicado:true,limpo:true,nome:'Gestão Financeira / RH',area:'Liderança',papel:'Gestão direta',ref:'Colaborador / fornecedor',extras:['rh','bonificacao','fechamento','documentos','devolucoes','garantias'],
       atividades:['Colaboradores (admissão/demissão/folha)','Contas a pagar da empresa','Suporte direto à equipe financeira']},
   ];
   const AREAS=['Atendimento','Captação de imóveis','Comercial','Operação','Financeiro','Liderança'];
@@ -529,7 +544,7 @@
     $('#depNome').textContent=DEP.nome;$('#depArea').textContent=`${DEP.area} · ${DEP.papel}`;
     $('#deniedText').textContent=`Este login não tem permissão para ${DEP.nome}. Fale com a gerência.`;
     $('#mRefLabel').textContent=DEP.ref;$('#dTitulo').placeholder=`Ex.: POP – ${DEP.nome}`;
-    const nomes={visitas:'Visitas',rh:'RH',fechamento:'Fechamento da Locação',documentos:'Gerar documentos',devolucoes:'Devoluções e pagamentos',garantias:'Faturas das garantias',parceria:'Calculadora de parceria',demandas:'Demandas',rescisao:'Calculadora de rescisão',adm:'Adm. de condomínio',alpop:'Contratos Alpop',atividades:'Atividades',senhas:'Senhas',pop:DEP.materiais?'Materiais':'POP e documentos'};
+    const nomes={visitas:'Visitas',rh:'RH',fechamento:'Fechamento da Locação',documentos:'Gerar documentos',devolucoes:'Devoluções e pagamentos',garantias:'Faturas das garantias',bonificacao:'Bonificação da Captação',parceria:'Calculadora de parceria',demandas:'Demandas',rescisao:'Calculadora de rescisão',adm:'Adm. de condomínio',alpop:'Contratos Alpop',atividades:'Atividades',senhas:'Senhas',pop:DEP.materiais?'Materiais':'POP e documentos'};
     if(DEP.materiais){$('#popTitulo').textContent='Materiais';$('#popSub').textContent='POP do departamento e materiais de apoio, separados por pasta.'}
     $('#tabs').innerHTML=abasDoDep().map(a=>`<button type="button" class="tab-link" data-go="${a}">${nomes[a]}</button>`).join('')
       +(DEP.links||[]).map(([href,t])=>`<a class="tab-link" href="${href}" style="text-decoration:none">${safe(t)}</a>`).join('');
@@ -556,7 +571,7 @@
     const {data,error}=await db.rpc('pode_departamento',{p_departamento:DEP.slug});
     if(error||data!==true){show('denied');return}
     show('app');
-    if(!booted){booted=true;showTab();montarTrocar();await Promise.all([DEP.limpo?null:loadDemandas(),ABAS.includes('rh')?loadRh():null,ABAS.includes('fechamento')?loadFechamentos():null,ABAS.includes('rescisao')?loadRescisao():null,ABAS.includes('documentos')?loadDocumentos():null,ABAS.includes('devolucoes')?loadDevolucoes():null,ABAS.includes('garantias')?loadGarantias():null,ABAS.includes('parceria')?loadParceria():null,ABAS.includes('visitas')?loadVisitas():null,loadSenhas(),loadDocs()])}
+    if(!booted){booted=true;showTab();montarTrocar();await Promise.all([DEP.limpo?null:loadDemandas(),ABAS.includes('rh')?loadRh():null,ABAS.includes('fechamento')?loadFechamentos():null,ABAS.includes('rescisao')?loadRescisao():null,ABAS.includes('documentos')?loadDocumentos():null,ABAS.includes('devolucoes')?loadDevolucoes():null,ABAS.includes('garantias')?loadGarantias():null,ABAS.includes('bonificacao')?loadBonificacao():null,ABAS.includes('parceria')?loadParceria():null,ABAS.includes('visitas')?loadVisitas():null,loadSenhas(),loadDocs()])}
   }
   function show(id){for(const s of ['gate','denied','app'])$('#'+s).hidden=s!==id}
   // Quem entra em mais de um departamento (gerência e acesso geral, ver supabase/acesso_geral.sql) ganha um seletor no topo.
@@ -1256,6 +1271,86 @@
       return `<tr><td style="white-space:normal;min-width:260px"><strong>${safe(c.titulo)}</strong>${c.comentarios?` <small class="muted">💬 ${c.comentarios}</small>`:''}</td><td style="white-space:normal">${safe(c.etiquetas.join(' · '))}</td><td${d>=7?' style="color:var(--red);font-weight:700"':''}>${d===0?'hoje':d===1?'há 1 dia':`há ${d} dias`}</td><td>${c.prazo?br(c.prazo.slice(0,10))+(c.prazo_ok?' ✓':''):'—'}</td><td><a class="secondary" style="text-decoration:none;padding:5px 10px" href="saidas.html?c=${c.id}">Abrir cartão</a></td></tr>`}).join('')+'</tbody>';
   }
   $('#devAtualizar').onclick=loadDevolucoes;
+
+  // ---------- Bonificação da Captação (01/12/2026) ----------
+  // Pedido da gerência: captadora que faz 30 captações no mês (novas + pós = "Total captado" do Relatório de captação)
+  // adquire direito à bonificação, e o RH é avisado aqui. A conta é a MESMA do relatório (captacao-relatorio.js, window.CapRel):
+  // quadro de cada captadora + o que foi ajustado à mão. "Marcar como paga" grava em captacao_bonificacoes
+  // (supabase/captacao_bonificacoes.sql) e tira o aviso. Os avisos contam a partir de BON_DESDE.
+  const BON_META=30,BON_DESDE='2026-10';
+  let bonCaps=[],bonPagas=[],bonDados=null,bonLinhas={},bonPend=[];
+  const bonMesAtual=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+  const bonNomeMes=m=>{const [y,mm]=m.split('-');return `${MESES[+mm-1]} de ${y}`};
+  function bonMeses(){const out=[];let [y,m]=bonMesAtual().split('-').map(Number);
+    for(;;){const ym=`${y}-${pad(m)}`;if(ym<BON_DESDE)break;out.push(ym);if(--m<1){m=12;y--}}return out}
+  function bonCarregarRegras(){
+    if(window.CapRel)return Promise.resolve();
+    return new Promise((ok,erro)=>{const s=document.createElement('script');s.src='captacao-relatorio.js';s.onload=ok;s.onerror=()=>erro(new Error('não foi possível abrir as regras do relatório de captação'));document.head.append(s)});
+  }
+  // Total do mês por captadora, somando Itajaí e Navegantes, como no "Resumo do mês por captadora" do relatório.
+  function bonDoMes(ym){const linhas=bonLinhas[ym.slice(0,4)]||[];
+    return bonCaps.map(q=>{const l=linhas.filter(r=>r.quadro_id===q.id&&r.inicio.startsWith(ym));
+      return {q,novas:CapRel.soma(l,'novas_captacoes'),pos:CapRel.soma(l,'pos_captados'),total:CapRel.soma(l,'total'),paga:bonPagas.find(b=>b.mes===ym&&b.quadro_id===q.id)}})
+      .filter(x=>x.q.ativo!==false||x.total)}
+  async function loadBonificacao(){
+    const sel=$('#bonMes'),meses=bonMeses();
+    $('#bonTable').innerHTML='<tbody><tr><td class="empty">Carregando…</td></tr></tbody>';
+    try{
+      await bonCarregarRegras();
+      const [q,p,dados]=await Promise.all([
+        db.from('captacao_quadros').select('id,nome,ativo').eq('modelo',false).order('nome'),
+        db.from('captacao_bonificacoes').select('*'),
+        CapRel.carregarQuadros(db)]);
+      if(q.error)throw q.error;if(p.error)throw p.error;
+      bonCaps=q.data;bonPagas=p.data;bonDados=dados;bonLinhas={};
+      for(const ano of [...new Set(meses.map(m=>m.slice(0,4)))])bonLinhas[ano]=CapRel.efetivas(await CapRel.carregarAno(db,+ano),bonDados,+ano);
+    }catch(e){$('#bonTable').innerHTML=`<tbody><tr><td class="empty">Não foi possível carregar: ${safe(e.message||String(e))}</td></tr></tbody>`;$('#bonTiles').innerHTML='';return}
+    bonPend=meses.flatMap(ym=>bonDoMes(ym).filter(x=>x.total>=BON_META&&!x.paga).map(x=>({...x,ym})));
+    const antes=sel.value;
+    sel.innerHTML=meses.map(m=>`<option value="${m}">${bonNomeMes(m).replace(/^./,c=>c.toUpperCase())}</option>`).join('');
+    sel.value=antes&&meses.includes(antes)?antes:(bonPend[0]?.ym||meses[0]);
+    pintarAvisoBon();pintarBon();
+  }
+  function pintarAvisoBon(){
+    const n=bonPend.length,aba=document.querySelector('[data-go="bonificacao"]');
+    if(aba)aba.textContent='Bonificação da Captação'+(n?` (${n})`:'');
+    const av=$('#bonAviso');av.hidden=!n;if(!n){av.innerHTML='';return}
+    av.innerHTML=`<div><strong>🏆 ${n===1?'Uma captadora adquiriu direito à bonificação':`${n} bonificações da Captação a pagar`}</strong>
+      <ul>${bonPend.map(x=>`<li><strong>${safe(x.q.nome)}</strong>: ${x.total} captações em ${bonNomeMes(x.ym)}</li>`).join('')}</ul></div>
+      <button class="primary" type="button" id="bonVer">Ver e marcar como paga</button>`;
+    $('#bonVer').onclick=()=>{showTab('bonificacao');$('#bonMes').value=bonPend[0].ym;pintarBon();scrollTo({top:0,behavior:'smooth'})};
+  }
+  function pintarBon(){
+    const ym=$('#bonMes').value;if(!ym)return;
+    const atual=ym===bonMesAtual(),lista=bonDoMes(ym),bateram=lista.filter(x=>x.total>=BON_META),apagar=bateram.filter(x=>!x.paga);
+    $('#bonTiles').innerHTML=`<div class="card tile"><span>Meta do mês</span><strong>${BON_META}</strong><small>captações por captadora</small></div>
+      <div class="card tile"><span>Atingiram</span><strong>${bateram.length} de ${lista.length}</strong><small>${atual?'até agora':'no mês'}</small></div>
+      <div class="card tile${apagar.length?' warn':''}"><span>Bonificação a pagar</span><strong>${apagar.length}</strong><small>${apagar.length?'clique em "Marcar como paga"':'nada pendente'}</small></div>
+      <div class="card tile"><span>Total captado</span><strong>${lista.reduce((a,x)=>a+x.total,0)}</strong><small>no mês, todas as captadoras</small></div>`;
+    if(!lista.length){$('#bonTable').innerHTML='<tbody><tr><td class="empty">Nenhuma captadora com quadro ativo.</td></tr></tbody>';return}
+    $('#bonTable').innerHTML=`<thead><tr><th>Captadora</th><th class="num">Novas</th><th class="num">Pós</th><th class="num">Total captado</th><th>Meta de ${BON_META}</th><th>Situação</th><th></th></tr></thead><tbody>${lista.sort((a,b)=>b.total-a.total).map(x=>{
+      const ok=x.total>=BON_META,falta=BON_META-x.total,pct=Math.min(100,Math.round(x.total/BON_META*100));
+      const sit=ok?(x.paga?`<span class="gar-sit ok">Paga</span><br><small class="muted">em ${new Date(x.paga.paga_em).toLocaleDateString('pt-BR')}${x.paga.paga_por?' · '+safe(x.paga.paga_por):''}${x.paga.total!==x.total?` · tinha ${x.paga.total} na hora`:''}</small>`:'<span class="gar-sit falta">Direito à bonificação</span>')
+        :x.paga?`<span class="gar-sit espera">Marcada como paga, mas hoje está com ${x.total}</span>`
+        :atual?`<span class="gar-sit nada">Faltam ${falta}</span>`:`<span class="gar-sit nada">Não atingiu (faltaram ${falta})</span>`;
+      const acao=x.paga?`<button class="link" data-bon-desfazer="${x.q.id}">Desfazer</button>`:ok?`<button class="primary" data-bon-pagar="${x.q.id}">Marcar como paga</button>`:'';
+      return `<tr><td><strong>${safe(x.q.nome)}</strong>${x.q.ativo===false?' <small class="muted">(saiu)</small>':''}</td><td class="num">${x.novas}</td><td class="num">${x.pos}</td><td class="num"><strong>${x.total}</strong></td>
+        <td><div class="bon-bar" title="${x.total} de ${BON_META}"><i class="${ok?'ok':''}" style="width:${pct}%"></i></div></td><td style="white-space:normal">${sit}</td><td class="row-actions">${acao}</td></tr>`}).join('')}</tbody>`;
+  }
+  $('#bonMes').onchange=pintarBon;$('#bonAtualizar').onclick=loadBonificacao;
+  $('#tab-bonificacao').addEventListener('click',async e=>{
+    const ym=$('#bonMes').value,pg=e.target.closest('[data-bon-pagar]'),dz=e.target.closest('[data-bon-desfazer]');if(!pg&&!dz)return;
+    const x=bonDoMes(ym).find(v=>v.q.id===(pg||dz).dataset[pg?'bonPagar':'bonDesfazer']);if(!x)return;
+    if(pg){if(!confirm(`Marcar como paga a bonificação de ${x.q.nome} (${x.total} captações em ${bonNomeMes(ym)})?`))return;
+      pg.disabled=true;const {error}=await db.from('captacao_bonificacoes').insert({mes:ym,quadro_id:x.q.id,total:x.total});
+      if(error){pg.disabled=false;alert('Não foi possível salvar: '+error.message);return}
+      toast('Bonificação marcada como paga')}
+    else{if(!confirm(`Desfazer o "paga" de ${x.q.nome} em ${bonNomeMes(ym)}? Se ela tiver ${BON_META} ou mais, o aviso volta.`))return;
+      dz.disabled=true;const {error}=await db.from('captacao_bonificacoes').delete().eq('mes',ym).eq('quadro_id',x.q.id);
+      if(error){dz.disabled=false;alert('Não foi possível desfazer: '+error.message);return}
+      toast('Desfeito')}
+    loadBonificacao();
+  });
 
   // ---------- Faturas das garantias (24/11/2026) ----------
   // A Chau anexa as faturas da Porto e da Too (bucket privado "garantias" + tabela garantias_faturas). A tarefa agendada dos
