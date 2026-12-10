@@ -36,7 +36,12 @@ class Smtp {
     // O servidor às vezes recusa a conexão ("Connection refused") por alguns instantes: tenta 4 vezes, alternando 465 e 587.
     let ultimo: unknown;
     for (let t = 0; t < 4; t++) {
-      try { await this.conectar(t % 2 === 0 ? this.port : (this.port === 465 ? 587 : 465), user, pass); return; }
+      try {
+        // limite de 10 s por tentativa: às vezes o servidor não responde e a conexão ficaria presa
+        await Promise.race([this.conectar(t % 2 === 0 ? this.port : (this.port === 465 ? 587 : 465), user, pass),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("O servidor de e-mail não respondeu em 10 s")), 10000))]);
+        return;
+      }
       catch (e) { ultimo = e; try { this.c?.close(); } catch { /* */ } await new Promise((r) => setTimeout(r, 2500)); }
     }
     throw ultimo;

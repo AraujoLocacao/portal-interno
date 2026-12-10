@@ -45,6 +45,25 @@ create policy cob_notificacoes_ler on public.cob_notificacoes for select to auth
 revoke all on public.cob_notificacoes from anon, authenticated;
 grant select on public.cob_notificacoes to authenticated;
 
+-- Registro de cada tentativa de envio (inclusive os testes), gravado pela função cob-enviar: para conferir entregas.
+create table if not exists public.cob_envios (
+  id bigint generated always as identity primary key,
+  quando timestamptz not null default now(),
+  por text,
+  teste boolean not null default false,
+  notificacao_id uuid,
+  tipo text,
+  para text[],
+  remetente text,                            -- conta que enviou (cobranca@ ou a do portal, nos testes)
+  ok boolean not null,
+  erro text
+);
+alter table public.cob_envios enable row level security;
+drop policy if exists cob_envios_ler on public.cob_envios;
+create policy cob_envios_ler on public.cob_envios for select to authenticated using ((select public.pode_cobranca()));
+revoke all on public.cob_envios from anon, authenticated;
+grant select on public.cob_envios to authenticated;
+
 -- Utilidades de texto
 create or replace function public.cob_mes_nome(p int) returns text language sql immutable as $$
   select (array['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'])[p];
