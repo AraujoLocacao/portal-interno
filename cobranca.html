@@ -489,6 +489,9 @@
     for(const id of [...notifMarcadas])if(!pend.some(n=>n.id===id&&podeEnviar(n)))notifMarcadas.delete(id);
     $('#notifEnviar').disabled=!notifMarcadas.size;$('#notifTeste').disabled=!notifMarcadas.size||DEMO;
     $('#notifEnviar').textContent=notifMarcadas.size?`Enviar ${notifMarcadas.size} selecionada(s)`:'Enviar selecionadas';
+    const marcaveis=pend.filter(podeEnviar);
+    $('#notifMarcar').textContent=marcaveis.length&&marcaveis.every(n=>notifMarcadas.has(n.id))?'Desmarcar todas':'Marcar todas sem pendência';
+    $('#notifMarcar').disabled=!marcaveis.length;
     const cart=id=>cartoes.find(c=>c.id===id);
     const item=n=>{const c=cart(n.cartao_id);const ok=podeEnviar(n);
       return `<div class="arq" style="grid-template-columns:auto 1fr auto;align-items:start;gap:10px">
@@ -508,7 +511,9 @@
     const m=e.target.closest('[data-nmarca]');if(m){m.checked?notifMarcadas.add(m.dataset.nmarca):notifMarcadas.delete(m.dataset.nmarca);renderNotif();return}
     const a=e.target.closest('[data-nabrir]');if(a)abrirNotif(notifs.find(n=>n.id===a.dataset.nabrir));
   };
-  $('#notifMarcar').onclick=()=>{notifs.filter(podeEnviar).forEach(n=>notifMarcadas.add(n.id));renderNotif()};
+  // Marca todas as que podem sair; se já estão todas marcadas, o mesmo botão desmarca.
+  $('#notifMarcar').onclick=()=>{const m=notifs.filter(podeEnviar);
+    if(m.length&&m.every(n=>notifMarcadas.has(n.id)))notifMarcadas.clear();else m.forEach(n=>notifMarcadas.add(n.id));renderNotif()};
   function abrirNotif(n){
     if(!n)return;notifAberta=n;const c=cartoes.find(x=>x.id===n.cartao_id);
     $('#nTitulo').textContent=`${nomeTipo(n.tipo)} · ${c?.cliente||n.para_nome||''}`;
