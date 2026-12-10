@@ -192,7 +192,7 @@
   <section class="pagina" id="vNotif" hidden>
     <div class="card" style="display:grid;gap:8px">
       <h2>Notificações por e-mail</h2>
-      <p class="msg">Todo dia útil de manhã o quadro lê o Superlógica e prepara os e-mails do dia, pela régua: <b>cobrança amigável</b> (1º–4º dia), <b>aviso ao locador</b> (8º dia), <b>notificação extrajudicial</b> + atualização ao locador (15º dia) e <b>notificação para desocupação</b> (20º dia). Nada sai sozinho: confira, ajuste o texto se precisar e envie. Quem pagou antes do envio sai da lista sozinho. Clientes em Acordo ou no Jurídico não entram.</p>
+      <p class="msg">Todo dia útil de manhã o quadro lê o Superlógica e prepara os e-mails do dia, pela régua: <b>cobrança amigável</b> (1º–4º dia), <b>aviso ao locador</b> (8º dia), <b>notificação extrajudicial</b> + atualização ao locador (15º dia) e <b>notificação para desocupação</b> (20º dia), e o <b>aviso ao locador de garantia acionada</b> (quando a garantia é marcada como acionada no cartão). Nada sai sozinho: confira, ajuste o texto se precisar e envie. Quem pagou antes do envio sai da lista sozinho. Clientes em Acordo ou no Jurídico não entram.</p>
       <p class="msg" id="notifSmtp"></p>
       <div class="row"><button class="secondary" id="notifMarcar">Marcar todas sem pendência</button><button class="primary" id="notifEnviar" disabled>Enviar selecionadas</button><button class="secondary" id="notifTeste" disabled>Enviar teste para mim</button></div>
     </div>
@@ -491,7 +491,7 @@
 
   // ---------- Notificações por e-mail (supabase/cobranca_notificacoes.sql; envio pela função cob-enviar) ----------
   let notifs=[],notifMarcadas=new Set(),notifAberta=null;
-  const TIPOS_N=[['amigavel','Cobrança amigável','locatário · 1º ao 4º dia'],['locador_8','Aviso ao locador','locador · 8º dia'],['notificacao_15','Notificação extrajudicial','locatário · 15º dia · prazo de 48 horas'],['locador_15','Atualização ao locador','locador · 15º dia'],['desocupacao_20','Notificação para desocupação','locatário · 20º dia · prazo de 30 dias']];
+  const TIPOS_N=[['amigavel','Cobrança amigável','locatário · 1º ao 4º dia'],['locador_8','Aviso ao locador','locador · 8º dia'],['notificacao_15','Notificação extrajudicial','locatário · 15º dia · prazo de 48 horas'],['locador_15','Atualização ao locador','locador · 15º dia'],['desocupacao_20','Notificação para desocupação','locatário · 20º dia · prazo de 30 dias'],['garantia_acionada','Garantia acionada','locador · quando a garantia é marcada como acionada no cartão']];
   const nomeTipo=t=>(TIPOS_N.find(x=>x[0]===t)||[t,t])[1];
   const podeEnviar=n=>n.situacao==='pendente'&&(n.para||[]).length&&(!n.pendencia||n.editada);
   function renderNotif(){

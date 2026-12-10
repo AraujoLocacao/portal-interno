@@ -89,7 +89,7 @@ const json = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo
 // No máximo 12 e-mails por chamada: cada envio leva alguns segundos e a função tem tempo limitado. A página manda em lotes.
 const MAX_POR_CHAMADA = 12;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const NOMES: Record<string, string> = { amigavel: "cobrança amigável", locador_8: "aviso ao locador (8º dia)", notificacao_15: "notificação extrajudicial (15º dia)", locador_15: "atualização ao locador (15º dia)", desocupacao_20: "notificação para desocupação (20º dia)" };
+const NOMES: Record<string, string> = { amigavel: "cobrança amigável", locador_8: "aviso ao locador (8º dia)", notificacao_15: "notificação extrajudicial (15º dia)", locador_15: "atualização ao locador (15º dia)", desocupacao_20: "notificação para desocupação (20º dia)", garantia_acionada: "aviso ao locador de garantia acionada" };
 // providência do cartão marcada como feita quando a notificação sai
 const ACAO: Record<string, string> = { amigavel: "amigavel", locador_8: "locador", notificacao_15: "notificacao", desocupacao_20: "saida" };
 

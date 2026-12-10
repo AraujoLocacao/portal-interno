@@ -19,7 +19,7 @@ grant update (emails_manuais) on public.cob_cartoes to authenticated;
 create table if not exists public.cob_notificacoes (
   id uuid primary key default gen_random_uuid(),
   cartao_id uuid not null references public.cob_cartoes (id) on delete cascade,
-  tipo text not null check (tipo in ('amigavel', 'locador_8', 'notificacao_15', 'locador_15', 'desocupacao_20')),
+  tipo text not null,                        -- amigavel, locador_8, notificacao_15, locador_15, desocupacao_20, garantia_acionada
   cobrancas text[] not null,                 -- ids internos que motivaram (a mesma cobrança não gera o mesmo tipo duas vezes)
   dias integer,
   para text[] not null default '{}',
@@ -121,7 +121,7 @@ begin
     into v_meses from public.cob_cobrancas where cartao_id = p_cartao and aberta;
   v_link := coalesce(v_link, 'https://adm056107.superlogica.net/clients/areadocliente');
 
-  if p_tipo in ('locador_8', 'locador_15') then
+  if p_tipo in ('locador_8', 'locador_15', 'garantia_acionada') then
     para := public.cob_emails(coalesce(nullif(k.emails_manuais ->> 'locador', ''),
       (select string_agg(l ->> 'email', ';') from jsonb_array_elements(coalesce(ct -> 'locadores', '[]')) l)));
     v_locadores := (select string_agg(public.cob_nome_bonito(l ->> 'nome'), ' e ') from jsonb_array_elements(coalesce(ct -> 'locadores', '[]')) l);
@@ -131,6 +131,12 @@ begin
       corpo := format(E'Olá%s, tudo bem?\n\nAqui é da Cobrança da Araujo Locação. Escrevemos para informar que o aluguel do seu imóvel %s%s, locado para %s, está em atraso:\n%s\n\nJá iniciamos a cobrança junto ao locatário. Enquanto o pagamento não entrar, o repasse desse valor fica pendente.%s\n\nVamos manter o(a) senhor(a) informado(a) a cada novidade. Se tiver qualquer dúvida, é só responder este e-mail ou chamar no WhatsApp (47) 99900-0671.',
         coalesce(', ' || nullif(split_part(v_locadores, ' ', 1), ''), ''), v_ref, coalesce(' (' || v_end || ')', ''), v_nome, v_lista,
         case when v_gar is not null and v_gar <> 'SEM GARANTIA' then format(' O contrato tem garantia %s, e estamos acompanhando o prazo para acioná-la, se for preciso.', v_gar) else '' end);
+    elsif p_tipo = 'garantia_acionada' then
+      -- pedido da gerência (10/12/2026): avisar o locador quando a Cobrança marca a garantia como acionada
+      assunto := 'Garantia acionada – ' || v_ref;
+      corpo := format(E'Olá%s, tudo bem?\n\nInformamos que, como o aluguel do imóvel %s%s, locado para %s, continua em aberto (%s, desde %s), acionamos %s.\n\nA partir de agora acompanhamos a análise junto à garantia. Se ela pedir algum documento do(a) senhor(a), entraremos em contato. Assim que a garantia responder e informar a previsão de pagamento, avisaremos o(a) senhor(a).\n\nSe tiver qualquer dúvida, é só responder este e-mail ou chamar no WhatsApp (47) 99900-0671.',
+        coalesce(', ' || nullif(split_part(v_locadores, ' ', 1), ''), ''), v_ref, coalesce(' (' || v_end || ')', ''), v_nome, public.cob_brl(v_total),
+        to_char(v_mais_antiga, 'DD/MM/YYYY'), coalesce('a garantia ' || nullif(k.garantia, ''), 'a garantia do contrato'));
     else
       assunto := 'Atualização sobre o aluguel em atraso – ' || v_ref;
       corpo := format(E'Olá%s, tudo bem?\n\nPassando para atualizar sobre o aluguel em atraso do imóvel %s, locado para %s (%s em aberto, desde %s).\n\nComo o pagamento não foi feito, hoje enviamos ao locatário a notificação extrajudicial de cobrança, com prazo de 48 horas para quitar, e seguimos com a negativação do CPF/CNPJ.%s\n\nSe o pagamento não for regularizado, os próximos passos são a notificação para desocupação e, depois, o encaminhamento à assessoria jurídica. Avisaremos o(a) senhor(a) antes de cada etapa.',
@@ -206,7 +212,8 @@ begin
   update public.cob_notificacoes n set situacao = 'descartada', erro = 'Passou do prazo desta notificação sem envio', atualizado_em = now()
    where n.situacao = 'pendente'
      and (select max(v_hoje - c.vencimento) from public.cob_cobrancas c where c.id_interno = any (n.cobrancas) and c.aberta)
-         > case n.tipo when 'amigavel' then 7 when 'locador_8' then 17 when 'notificacao_15' then 22 when 'locador_15' then 22 else 35 end;
+         > case n.tipo when 'amigavel' then 7 when 'locador_8' then 17 when 'notificacao_15' then 22 when 'locador_15' then 22
+                       when 'garantia_acionada' then 100000 else 35 end;
   -- acordo ou jurídico: tira da fila
   update public.cob_notificacoes n set situacao = 'descartada', erro = 'Cliente em acordo ou no jurídico', atualizado_em = now()
    from public.cob_cartoes k where k.id = n.cartao_id and n.situacao = 'pendente' and (k.situacao <> 'auto' or k.arquivado);
@@ -241,6 +248,44 @@ begin
 end;
 $$;
 revoke execute on function public.cob_gerar_notificacoes() from public, anon, authenticated;
+
+-- Tipos aceitos na fila (garantia_acionada entrou em 10/12/2026)
+alter table public.cob_notificacoes drop constraint if exists cob_notificacoes_tipo_check;
+alter table public.cob_notificacoes add constraint cob_notificacoes_tipo_check
+  check (tipo in ('amigavel', 'locador_8', 'notificacao_15', 'locador_15', 'desocupacao_20', 'garantia_acionada'));
+
+-- Garantia acionada → e-mail ao locador na fila (a Cobrança confere e envia). Dispara quando a situação da garantia passa
+-- para "Acionada, aguardando" ou quando a providência "Acionar a garantia" é marcada no cartão. Uma vez por cobrança:
+-- se as cobranças em aberto já tiveram esse aviso, não repete.
+create or replace function public.cob_cartoes_aviso_garantia()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v_ids text[]; rd record;
+begin
+  if not ((new.garantia_status = 'acionada' and old.garantia_status is distinct from 'acionada')
+          or (coalesce(new.acoes, '{}') ? 'acionar' and not coalesce(old.acoes, '{}') ? 'acionar')) then return new; end if;
+  if new.arquivado or new.situacao <> 'auto' then return new; end if;
+  -- caução, aluguel antecipado e sem garantia não se acionam
+  if upper(coalesce(new.garantia, '')) in ('CAUÇÃO', 'GARANTIA CAUÇÃO', 'ALUGUEL ANTECIPADO', 'SEM GARANTIA', 'FIADOR') then return new; end if;
+  select array_agg(id_interno order by id_interno) into v_ids from public.cob_cobrancas where cartao_id = new.id and aberta;
+  if v_ids is null then return new; end if;
+  if exists (select 1 from public.cob_notificacoes where cartao_id = new.id and tipo = 'garantia_acionada' and cobrancas && v_ids) then return new; end if;
+  select * into rd from public.cob_render(new.id, 'garantia_acionada');
+  insert into public.cob_notificacoes (cartao_id, tipo, cobrancas, dias, para, para_nome, assunto, corpo, pendencia)
+  values (new.id, 'garantia_acionada', v_ids,
+          (select public.cob_hoje() - min(vencimento) from public.cob_cobrancas where cartao_id = new.id and aberta),
+          rd.para, rd.para_nome, rd.assunto, rd.corpo, rd.pendencia);
+  insert into public.cob_historico (cartao_id, tipo, texto, autor)
+  values (new.id, 'sistema', 'Garantia acionada: o e-mail de aviso ao locador foi para a fila de Notificações (envio pela Cobrança).', auth.jwt() ->> 'email');
+  return new;
+end;
+$$;
+drop trigger if exists cob_cartoes_aviso_garantia on public.cob_cartoes;
+create trigger cob_cartoes_aviso_garantia after update of garantia_status, acoes on public.cob_cartoes
+  for each row execute function public.cob_cartoes_aviso_garantia();
 
 -- Ações da Cobrança na fila (pela página)
 create or replace function public.cob_notif_salvar(p_id uuid, p_para text, p_assunto text, p_corpo text)
