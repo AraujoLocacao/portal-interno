@@ -10,8 +10,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 const PORTAL = Deno.env.get("PORTAL_URL") ?? "https://portal-interno-rust.vercel.app";
-const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+// CORS: devolve os cabeçalhos que o navegador pedir (versões novas do supabase-js mandam cabeçalhos a mais).
+let cors: Record<string, string> = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Max-Age": "86400" };
 const json = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { ...cors, "Content-Type": "application/json" } });
+// No máximo 12 e-mails por chamada: cada envio leva alguns segundos e a função tem tempo limitado. A página manda em lotes.
+const MAX_POR_CHAMADA = 12;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const NOMES: Record<string, string> = { amigavel: "cobrança amigável", locador_8: "aviso ao locador (8º dia)", notificacao_15: "notificação extrajudicial (15º dia)", locador_15: "atualização ao locador (15º dia)", desocupacao_20: "notificação para desocupação (20º dia)" };
 // providência do cartão marcada como feita quando a notificação sai
@@ -27,6 +30,8 @@ function html(texto: string) {
 }
 
 Deno.serve(async (req) => {
+  const pedidos = req.headers.get("Access-Control-Request-Headers");
+  if (pedidos) cors = { ...cors, "Access-Control-Allow-Headers": pedidos };
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const auth = req.headers.get("Authorization") ?? "";
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -39,7 +44,8 @@ Deno.serve(async (req) => {
 
   let body: { ids?: string[]; teste_para?: string } = {};
   try { body = await req.json(); } catch { /* vazio */ }
-  const ids = (body.ids ?? []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 300);
+  const ids = (body.ids ?? []).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  if (ids.length > MAX_POR_CHAMADA) return json({ erro: `No máximo ${MAX_POR_CHAMADA} e-mails por vez.` }, 400);
   const teste = (body.teste_para ?? "").trim().toLowerCase();
   if (teste && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(teste)) return json({ erro: "E-mail de teste inválido." }, 400);
   if (!ids.length) return json({ erro: "Nenhuma notificação escolhida." }, 400);

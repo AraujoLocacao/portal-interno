@@ -397,8 +397,18 @@
     async notifSalvar(id,para,assunto,corpo){const {error}=await db.rpc('cob_notif_salvar',{p_id:id,p_para:para,p_assunto:assunto,p_corpo:corpo});if(error)throw error},
     async notifDescartar(id,motivo){const {error}=await db.rpc('cob_notif_descartar',{p_id:id,p_motivo:motivo});if(error)throw error},
     async notifRefazer(id){const {error}=await db.rpc('cob_notif_refazer',{p_id:id});if(error)throw error},
-    async enviar(ids,teste){const {data,error}=await db.functions.invoke('cob-enviar',{body:{ids,...(teste?{teste_para:teste}:{})}});
-      if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data}
+    // Em lotes de 10 (a função tem tempo limitado por chamada). aoAndar(feitas,total) atualiza o botão.
+    async enviar(ids,teste,aoAndar){
+      const tot={enviadas:0,puladas:[],erros:[]};
+      for(let i=0;i<ids.length;i+=10){
+        aoAndar?.(i,ids.length);
+        const {data,error}=await db.functions.invoke('cob-enviar',{body:{ids:ids.slice(i,i+10),...(teste?{teste_para:teste}:{})}});
+        if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}
+          if(/Failed to send a request/i.test(m))m='a conexão com o servidor de envio caiu. Tente de novo com menos e-mails selecionados';
+          if(tot.enviadas){m+=` (${tot.enviadas} já tinham saído antes do erro)`}throw new Error(m)}
+        tot.enviadas+=data.enviadas||0;tot.puladas.push(...(data.puladas||[]));tot.erros.push(...(data.erros||[]));
+      }
+      aoAndar?.(ids.length,ids.length);return tot}
   };
   async function tudo(tabela,campos,ordem,filtro){
     const all=[];
@@ -535,13 +545,15 @@
     const porTipo=TIPOS_N.map(([t,nm])=>[nm,ids.filter(id=>notifs.find(n=>n.id===id)?.tipo===t).length]).filter(x=>x[1]).map(x=>`${x[1]} × ${x[0]}`).join('\n');
     if(!await confirmar(`Enviar ${ids.length} e-mail(s) agora?\n\n${porTipo}\n\nSaem do e-mail da Cobrança e ficam registrados no histórico de cada cartão.`,'Enviar'))return;
     const b=$('#notifEnviar');b.disabled=true;b.textContent='Enviando…';
-    try{const r=await api.enviar(ids);notifMarcadas.clear();toast(`${r.enviadas} e-mail(s) enviado(s)`+(r.erros?.length?` · ${r.erros.length} com erro`:'')+(r.puladas?.length?` · ${r.puladas.length} pulado(s)`:''));await carregar()}
+    try{const r=await api.enviar(ids,null,(f,t)=>{b.textContent=`Enviando… ${f} de ${t}`});notifMarcadas.clear();toast(`${r.enviadas} e-mail(s) enviado(s)`+(r.erros?.length?` · ${r.erros.length} com erro`:'')+(r.puladas?.length?` · ${r.puladas.length} pulado(s)`:''));await carregar()}
     catch(e){toast('Não foi possível enviar: '+e.message)}renderNotif();
   };
   $('#notifTeste').onclick=async()=>{
     const ids=[...notifMarcadas];if(!ids.length)return;
     if(!await confirmar(`Mandar ${ids.length} e-mail(s) de TESTE para ${meuEmail}?\n\nNada vai para os clientes e nada fica marcado como enviado.`,'Enviar teste'))return;
-    try{const r=await api.enviar(ids,meuEmail);toast(`${r.enviadas} teste(s) enviado(s) para ${meuEmail}`+(r.erros?.length?` · ${r.erros.length} com erro`:''))}catch(e){toast('Não foi possível enviar o teste: '+e.message)}
+    const b=$('#notifTeste');b.disabled=true;
+    try{const r=await api.enviar(ids,meuEmail,(f,t)=>{b.textContent=`Enviando teste… ${f} de ${t}`});toast(`${r.enviadas} teste(s) enviado(s) para ${meuEmail}`+(r.erros?.length?` · ${r.erros.length} com erro: ${r.erros[0].erro}`:''))}catch(e){toast('Não foi possível enviar o teste: '+e.message)}
+    b.textContent='Enviar teste para mim';renderNotif();
   };
 
   // ---------- Topo ----------
