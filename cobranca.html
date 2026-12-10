@@ -151,7 +151,7 @@
 <main id="app" hidden>
   <div class="tools">
     <div class="grow"><h1>Quadro da Cobrança</h1><p class="sub" id="resumo">Carregando…</p>
-      <div class="vistas" role="tablist" aria-label="Ver"><button type="button" data-vista="quadro" class="on" role="tab">Quadro</button><button type="button" data-vista="importar" role="tab">Enviar arquivo do sistema</button><button type="button" data-vista="mecob" role="tab">Mecob<span class="cont" id="contMecob" hidden></span></button></div></div>
+      <div class="vistas" role="tablist" aria-label="Ver"><button type="button" data-vista="quadro" class="on" role="tab">Quadro</button><button type="button" data-vista="importar" role="tab">Enviar arquivo do sistema</button><button type="button" data-vista="mecob" role="tab">Mecob<span class="cont" id="contMecob" hidden></span></button><button type="button" data-vista="notif" role="tab">Notificações<span class="cont" id="contNotif" hidden></span></button></div></div>
     <div class="row" id="filtros">
       <input class="busca" id="fBusca" type="search" placeholder="Buscar REF ou nome" aria-label="Buscar">
       <select id="fGarantia" aria-label="Filtrar por garantia"></select>
@@ -188,7 +188,28 @@
     </div>
     <div id="mecobCorpo" style="display:grid;gap:14px"></div>
   </section>
+
+  <section class="pagina" id="vNotif" hidden>
+    <div class="card" style="display:grid;gap:8px">
+      <h2>Notificações por e-mail</h2>
+      <p class="msg">Todo dia útil de manhã o quadro lê o Superlógica e prepara os e-mails do dia, pela régua: <b>cobrança amigável</b> (1º–4º dia), <b>aviso ao locador</b> (8º dia), <b>notificação extrajudicial</b> + atualização ao locador (15º dia) e <b>notificação para desocupação</b> (20º dia). Nada sai sozinho: confira, ajuste o texto se precisar e envie. Quem pagou antes do envio sai da lista sozinho. Clientes em Acordo ou no Jurídico não entram.</p>
+      <p class="msg" id="notifSmtp"></p>
+      <div class="row"><button class="secondary" id="notifMarcar">Marcar todas sem pendência</button><button class="primary" id="notifEnviar" disabled>Enviar selecionadas</button><button class="secondary" id="notifTeste" disabled>Enviar teste para mim</button></div>
+    </div>
+    <div id="notifCorpo" style="display:grid;gap:14px"></div>
+  </section>
 </main>
+
+<dialog id="notifDialog" class="wide">
+  <div class="dialog-head"><div style="flex:1;min-width:0"><h2 id="nTitulo"></h2><p class="msg" id="nSub" style="margin-top:2px"></p></div><button class="close" data-close aria-label="Fechar">×</button></div>
+  <div class="dialog-body">
+    <div class="box alerta" id="nPend" hidden></div>
+    <div class="field"><label for="nPara">Para (separe vários e-mails com ;)</label><input id="nPara" type="text"></div>
+    <div class="field"><label for="nAssunto">Assunto</label><input id="nAssunto" type="text" maxlength="300"></div>
+    <div class="field"><label for="nCorpo">Texto</label><textarea class="edit" id="nCorpo" style="min-height:340px" maxlength="30000"></textarea></div>
+    <div class="row"><button class="primary" id="nSalvar">Salvar texto</button><button class="secondary" id="nRefazer">Refazer pelo modelo</button><button class="secondary" id="nCartao">Abrir o cartão</button><span style="flex:1"></span><button class="link danger" id="nDescartar">Descartar esta notificação</button></div>
+  </div>
+</dialog>
 
 <dialog id="cardDialog" class="wide">
   <div class="dialog-head"><div style="flex:1;min-width:0"><h2 id="cTitulo"></h2><p class="msg" id="cOnde" style="margin-top:2px"></p></div><button class="close" data-close aria-label="Fechar">×</button></div>
@@ -370,7 +391,14 @@
     async importar(arq,ini,fim,itens){const {data,error}=await db.rpc('cob_importar',{p_arquivo:arq,p_ini:ini,p_fim:fim,p_itens:itens});if(error)throw error;return data},
     async mecobConfirmar(mes,itens){const {error}=await db.rpc('cob_mecob_confirmar',{p_mes:mes,p_itens:itens});if(error)throw error},
     async ligacoes(id){const {data,error}=await db.rpc('cob_ligacoes',{p_cartao:id});if(error)throw error;return data},
-    async arquivados(){return (await tudo('cob_cartoes','id,referencias,cliente,arquivado_em','cliente',q=>q.eq('arquivado',true))).map(comRefs)}
+    async arquivados(){return (await tudo('cob_cartoes','id,referencias,cliente,arquivado_em','cliente',q=>q.eq('arquivado',true))).map(comRefs)},
+    async notificacoes(){const desde=new Date(Date.now()-7*864e5).toISOString();
+      const {data,error}=await db.from('cob_notificacoes').select('id,cartao_id,tipo,cobrancas,dias,para,para_nome,assunto,corpo,pendencia,editada,situacao,erro,criado_em,enviada_em,enviada_por').or(`situacao.eq.pendente,enviada_em.gte.${desde}`).order('criado_em');if(error)throw error;return data},
+    async notifSalvar(id,para,assunto,corpo){const {error}=await db.rpc('cob_notif_salvar',{p_id:id,p_para:para,p_assunto:assunto,p_corpo:corpo});if(error)throw error},
+    async notifDescartar(id,motivo){const {error}=await db.rpc('cob_notif_descartar',{p_id:id,p_motivo:motivo});if(error)throw error},
+    async notifRefazer(id){const {error}=await db.rpc('cob_notif_refazer',{p_id:id});if(error)throw error},
+    async enviar(ids,teste){const {data,error}=await db.functions.invoke('cob-enviar',{body:{ids,...(teste?{teste_para:teste}:{})}});
+      if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||m}catch{}throw new Error(m)}return data}
   };
   async function tudo(tabela,campos,ordem,filtro){
     const all=[];
@@ -410,7 +438,9 @@
       async mecobConfirmar(mes,itens){if(M.mecobs.some(m=>m.mes===mes))throw new Error('A lista deste mês já foi confirmada');M.mecobs.unshift({mes,itens,total:itens.reduce((s,i)=>s+i.saldo,0),confirmado_em:agora(),confirmado_por:meuEmail});
         for(const i of itens){const c=M.cartoes.find(x=>x.id===i.cartao_id);c.mecob_em=HOJE_ISO;h(c.id,'sistema',`Incluído na lista da Mecob de ${mes.slice(5,7)}/${mes.slice(0,4)} (saldo ${brl(i.saldo)}).`)}},
       async ligacoes(){return []},
-      async arquivados(){return M.cartoes.filter(c=>c.arquivado).map(c=>comRefs({...c}))}
+      async arquivados(){return M.cartoes.filter(c=>c.arquivado).map(c=>comRefs({...c}))},
+      async notificacoes(){return []},async notifSalvar(){},async notifDescartar(){},async notifRefazer(){},
+      async enviar(){throw new Error('Na demonstração nada é enviado.')}
     };
   }
 
@@ -441,11 +471,73 @@
     try{
       const d=await api.carregar();
       cartoes=d.cartoes.map(comRefs);abertas=d.abertas;importacoes=d.importacoes;mecobs=d.mecobs;
+      try{notifs=await api.notificacoes()}catch(e){console.error(e);notifs=[]}
       renderTudo();
       const pedido=PARAMS.get('c');if(pedido&&!aberto){const c=cartoes.find(x=>x.id===pedido);if(c)abrir(c)}
     }catch(e){console.error(e);$('#resumo').textContent='Não foi possível carregar o quadro: '+(e.message||e)}
   }
-  function renderTudo(){renderResumo();renderAvisos();renderFiltros();render();renderImportacoes();renderMecob()}
+  function renderTudo(){renderResumo();renderAvisos();renderFiltros();render();renderImportacoes();renderMecob();renderNotif()}
+
+  // ---------- Notificações por e-mail (supabase/cobranca_notificacoes.sql; envio pela função cob-enviar) ----------
+  let notifs=[],notifMarcadas=new Set(),notifAberta=null;
+  const TIPOS_N=[['amigavel','Cobrança amigável','locatário · 1º ao 4º dia'],['locador_8','Aviso ao locador','locador · 8º dia'],['notificacao_15','Notificação extrajudicial','locatário · 15º dia · prazo de 48 horas'],['locador_15','Atualização ao locador','locador · 15º dia'],['desocupacao_20','Notificação para desocupação','locatário · 20º dia · prazo de 30 dias']];
+  const nomeTipo=t=>(TIPOS_N.find(x=>x[0]===t)||[t,t])[1];
+  const podeEnviar=n=>n.situacao==='pendente'&&(n.para||[]).length&&(!n.pendencia||n.editada);
+  function renderNotif(){
+    const pend=notifs.filter(n=>n.situacao==='pendente');
+    $('#contNotif').textContent=pend.length;$('#contNotif').hidden=!pend.length;
+    for(const id of [...notifMarcadas])if(!pend.some(n=>n.id===id&&podeEnviar(n)))notifMarcadas.delete(id);
+    $('#notifEnviar').disabled=!notifMarcadas.size;$('#notifTeste').disabled=!notifMarcadas.size||DEMO;
+    $('#notifEnviar').textContent=notifMarcadas.size?`Enviar ${notifMarcadas.size} selecionada(s)`:'Enviar selecionadas';
+    const cart=id=>cartoes.find(c=>c.id===id);
+    const item=n=>{const c=cart(n.cartao_id);const ok=podeEnviar(n);
+      return `<div class="arq" style="grid-template-columns:auto 1fr auto;align-items:start;gap:10px">
+        <input type="checkbox" data-nmarca="${n.id}" ${notifMarcadas.has(n.id)?'checked':''} ${ok?'':'disabled'} aria-label="Selecionar" style="margin-top:4px">
+        <div style="min-width:0"><strong>${safe(c?.cliente||n.para_nome||'—')}</strong> <span class="msg">${safe(c?refsCurto(c):'')}${n.dias!=null?` · ${n.dias}º dia`:''}</span>
+          <div class="msg">Para: ${(n.para||[]).length?safe(n.para.join(', ')):'<span class="erro">sem e-mail</span>'}${n.para_nome&&n.tipo.startsWith('locador')?` (${safe(n.para_nome)})`:''}</div>
+          ${n.pendencia&&!n.editada?`<div class="atencao" style="font-size:.84rem">${safe(n.pendencia)}</div>`:''}${n.editada?'<div class="msg">Texto ajustado pela Cobrança.</div>':''}
+          ${n.erro?`<div class="erro" style="font-size:.84rem">Último erro: ${safe(n.erro)}</div>`:''}</div>
+        <button class="secondary" data-nabrir="${n.id}">Ver e editar</button></div>`};
+    const grupos=TIPOS_N.map(([t,nomeT,sub])=>{const l=pend.filter(n=>n.tipo===t);if(!l.length)return '';
+      return `<div class="card" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between"><h3 style="font-size:1rem">${nomeT} (${l.length})</h3><span class="msg">${sub}</span></div>${l.map(item).join('')}</div>`}).join('');
+    const env=notifs.filter(n=>n.situacao==='enviada').sort((a,b)=>b.enviada_em>a.enviada_em?1:-1);
+    $('#notifCorpo').innerHTML=(grupos||'<div class="card"><p class="msg" style="margin:0">Nenhuma notificação esperando envio.</p></div>')
+      +(env.length?`<details class="card"><summary class="link" style="padding-left:0">Enviadas nos últimos 7 dias (${env.length})</summary><div class="scroll" style="margin-top:8px"><table class="tabela"><tr><th>Quando</th><th>Cliente</th><th>Notificação</th><th>Para</th><th>Por</th></tr>${env.map(n=>`<tr><td>${dataHora(n.enviada_em)}</td><td>${safe(cart(n.cartao_id)?.cliente||n.para_nome||'')}</td><td>${safe(nomeTipo(n.tipo))}</td><td>${safe((n.para||[]).join(', '))}</td><td>${safe(nome(n.enviada_por))}</td></tr>`).join('')}</table></div></details>`:'');
+  }
+  $('#notifCorpo').onclick=e=>{
+    const m=e.target.closest('[data-nmarca]');if(m){m.checked?notifMarcadas.add(m.dataset.nmarca):notifMarcadas.delete(m.dataset.nmarca);renderNotif();return}
+    const a=e.target.closest('[data-nabrir]');if(a)abrirNotif(notifs.find(n=>n.id===a.dataset.nabrir));
+  };
+  $('#notifMarcar').onclick=()=>{notifs.filter(podeEnviar).forEach(n=>notifMarcadas.add(n.id));renderNotif()};
+  function abrirNotif(n){
+    if(!n)return;notifAberta=n;const c=cartoes.find(x=>x.id===n.cartao_id);
+    $('#nTitulo').textContent=`${nomeTipo(n.tipo)} · ${c?.cliente||n.para_nome||''}`;
+    $('#nSub').textContent=`${c?c.referencia+' · ':''}${n.dias!=null?n.dias+'º dia de atraso · ':''}preparada em ${dataHora(n.criado_em)}`;
+    $('#nPend').textContent=n.pendencia||'';$('#nPend').hidden=!n.pendencia||n.editada;
+    $('#nPara').value=(n.para||[]).join('; ');$('#nAssunto').value=n.assunto||'';$('#nCorpo').value=n.corpo||'';
+    $('#notifDialog').showModal();
+  }
+  async function recarregarNotif(){try{notifs=await api.notificacoes()}catch(e){toast('Não foi possível atualizar a lista: '+e.message)}renderNotif()}
+  $('#nSalvar').onclick=async()=>{const n=notifAberta;if(!n)return;
+    try{await api.notifSalvar(n.id,$('#nPara').value,$('#nAssunto').value,$('#nCorpo').value);toast('Texto salvo');$('#notifDialog').close();await recarregarNotif()}catch(e){toast('Não foi possível salvar: '+e.message)}};
+  $('#nRefazer').onclick=async()=>{const n=notifAberta;if(!n||!await confirmar('Refazer o texto pelo modelo? As mudanças feitas à mão nesta notificação se perdem.','Refazer'))return;
+    try{await api.notifRefazer(n.id);await recarregarNotif();abrirNotif(notifs.find(x=>x.id===n.id))}catch(e){toast('Não foi possível refazer: '+e.message)}};
+  $('#nDescartar').onclick=async()=>{const n=notifAberta;if(!n||!await confirmar('Descartar esta notificação? Ela não será enviada, e a mesma cobrança não volta a gerar este tipo de e-mail.','Descartar',true))return;
+    try{await api.notifDescartar(n.id,'Descartada pela Cobrança');notifMarcadas.delete(n.id);$('#notifDialog').close();await recarregarNotif();toast('Notificação descartada')}catch(e){toast('Não foi possível descartar: '+e.message)}};
+  $('#nCartao').onclick=()=>{const c=cartoes.find(x=>x.id===notifAberta?.cartao_id);$('#notifDialog').close();if(c){mudarVista('quadro');abrir(c)}};
+  $('#notifEnviar').onclick=async()=>{
+    const ids=[...notifMarcadas];if(!ids.length)return;
+    const porTipo=TIPOS_N.map(([t,nm])=>[nm,ids.filter(id=>notifs.find(n=>n.id===id)?.tipo===t).length]).filter(x=>x[1]).map(x=>`${x[1]} × ${x[0]}`).join('\n');
+    if(!await confirmar(`Enviar ${ids.length} e-mail(s) agora?\n\n${porTipo}\n\nSaem do e-mail da Cobrança e ficam registrados no histórico de cada cartão.`,'Enviar'))return;
+    const b=$('#notifEnviar');b.disabled=true;b.textContent='Enviando…';
+    try{const r=await api.enviar(ids);notifMarcadas.clear();toast(`${r.enviadas} e-mail(s) enviado(s)`+(r.erros?.length?` · ${r.erros.length} com erro`:'')+(r.puladas?.length?` · ${r.puladas.length} pulado(s)`:''));await carregar()}
+    catch(e){toast('Não foi possível enviar: '+e.message)}renderNotif();
+  };
+  $('#notifTeste').onclick=async()=>{
+    const ids=[...notifMarcadas];if(!ids.length)return;
+    if(!await confirmar(`Mandar ${ids.length} e-mail(s) de TESTE para ${meuEmail}?\n\nNada vai para os clientes e nada fica marcado como enviado.`,'Enviar teste'))return;
+    try{const r=await api.enviar(ids,meuEmail);toast(`${r.enviadas} teste(s) enviado(s) para ${meuEmail}`+(r.erros?.length?` · ${r.erros.length} com erro`:''))}catch(e){toast('Não foi possível enviar o teste: '+e.message)}
+  };
 
   // ---------- Topo ----------
   function renderResumo(){
@@ -462,6 +554,8 @@
     else{const d=diasEntre(ult.criado_em,HOJE_ISO);if(d>=2)av.push(`<div class="aviso">O último arquivo do sistema foi enviado há ${d} dias. Envie o de hoje para o quadro mostrar o que já foi pago.<button class="secondary" data-ir="importar">Enviar arquivo</button></div>`)}
     const lista=listaMecob();
     if(HOJE.getDate()>=25&&!mecobs.some(m=>m.mes===mesRef())&&lista.entra.length)av.push(`<div class="aviso" style="background:#f7f4fc;border-color:#d8cdef;color:#4a3478">Lista da Mecob de ${MESES_LONGOS[HOJE.getMonth()]} pronta para conferir: ${lista.entra.length} caso(s), ${brl(lista.entra.reduce((s,x)=>s+x.i.saldo,0))}.<button class="secondary" data-ir="mecob">Conferir e confirmar</button></div>`);
+    const np=notifs.filter(n=>n.situacao==='pendente').length;
+    if(np)av.push(`<div class="aviso azul">✉ ${np} notificação(ões) por e-mail preparada(s) para hoje, esperando a sua conferência.<button class="secondary" data-ir="notif">Conferir e enviar</button></div>`);
     const jur=cartoes.filter(c=>info(c).juridico).length;
     if(jur)av.push(`<div class="aviso" style="background:#fdf3f2;border-color:#e7b9b5;color:#8f2c26">⚖ ${jur} caso(s) com sinal de encaminhar ao jurídico.<button class="secondary" data-filtro="jur">Ver quais</button></div>`);
     $('#avisos').innerHTML=vista==='quadro'?av.join(''):'';
@@ -477,8 +571,8 @@
   for(const el of ['#fBusca','#fGarantia','#fMais'])$(el).addEventListener('input',()=>render());
   function mudarVista(v){
     vista=v;document.querySelectorAll('[data-vista]').forEach(b=>b.classList.toggle('on',b.dataset.vista===v));
-    $('#board').hidden=v!=='quadro';$('#filtros').hidden=v!=='quadro';$('#vImportar').hidden=v!=='importar';$('#vMecob').hidden=v!=='mecob';
-    renderAvisos();if(v==='mecob')renderMecob();
+    $('#board').hidden=v!=='quadro';$('#filtros').hidden=v!=='quadro';$('#vImportar').hidden=v!=='importar';$('#vMecob').hidden=v!=='mecob';$('#vNotif').hidden=v!=='notif';
+    renderAvisos();if(v==='mecob')renderMecob();if(v==='notif')renderNotif();
   }
   document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>mudarVista(b.dataset.vista));
 
