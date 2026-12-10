@@ -307,7 +307,8 @@
   // Um cartão por cliente (pedido de 01/12/2026): "referencia" é só o texto com os contratos dele, para mostrar e buscar.
   const comRefs=c=>{c.referencias=c.referencias||[];c.referencia=c.referencias.join(', ');return c};
   const refsCurto=c=>c.referencias.length>2?`${c.referencias.slice(0,2).join(', ')} +${c.referencias.length-2}`:c.referencia;
-  function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+  // Mensagens de erro ficam mais tempo na tela, para dar tempo de ler.
+  function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),/^Não /.test(t)?8000:2600)}
   function confirmar(texto,ok='Confirmar',perigo=false){return new Promise(res=>{const d=document.createElement('dialog');
     d.innerHTML=`<div style="padding:22px;display:grid;gap:16px;max-width:480px"><p style="margin:0;font-weight:600;white-space:pre-line">${safe(texto)}</p><div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="secondary" value="n">Cancelar</button><button type="button" class="primary" ${perigo?'style="background:var(--red)"':''} value="s">${safe(ok)}</button></div></div>`;
     let feito=false;const fim=v=>{if(!feito){feito=true;res(v)}};
